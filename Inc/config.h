@@ -16,7 +16,7 @@
 
 /* ---------- Motor + encoder (GM25-370): CHECK against your motor ---------- */
 #define ENC_PPR      11.0f        /* encoder pulses per motor rev, per channel */
-#define GEAR_RATIO   34.0f        /* gearbox ratio */
+#define GEAR_RATIO   47.0f        /* gearbox ratio: 43 by test (go 7 with 34 drove 5.5 m, 34 x 7 / 5.5 = 43) */
 #define COUNTS_PER_REV (4.0f * ENC_PPR * GEAR_RATIO)
 #define L_SIGN       1            /* set to -1 if "u 20" makes the LEFT wheel go backwards */
 #define R_SIGN       1            /* set to -1 if "u 20" makes the RIGHT wheel go backwards */
@@ -43,12 +43,12 @@
 /* ---------- Wheel speed PID (PROVISIONAL gains, change live with p/i/d commands) ---------- */
 #define KP_INIT      5.0f
 #define KI_INIT      2.0f         /* navigation needs I so the wheels really reach the asked speed */
-#define KD_INIT      1.0f
+#define KD_INIT      0.0f
 #define U_MAX        100.0f       /* output limit [% duty] */
 
 /* ---------- Navigation (PROVISIONAL) ---------- */
 #define CRUISE_V     0.30f        /* forward speed in go/goto/auto at reset [m/s], change live with "speed <0-100>" */
-#define MAX_V        0.75f        /* "speed 100" = this [m/s] (motors top out ~0.75 m/s with no load) */
+#define MAX_V        0.60f        /* "speed 100" = this [m/s] (motors top out ~0.6 m/s with no load, with gear 43) */
 #define TURN_W       1.0f         /* max turn rate [rad/s] */
 #define K_DIST       2.0f         /* slow down near the target: v = K_DIST * remaining */
 #define K_TURN       3.0f         /* turn rate = K_TURN * heading error, at reset; change live with "kt" */
