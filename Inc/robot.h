@@ -65,11 +65,6 @@ float bno055_heading(void);                    /* [rad], + = turning left */
 void  bno055_print(void);                      /* "imu" command */
 #endif
 
-#if USE_GPS
-void gps_init(void);
-void gps_checkpoint(float lat, float lon);     /* if fix is outside GPS_RADIUS_M of (lat,lon): correct odom_x/odom_y */
-#endif
-
 enum { US_FRONT, US_LEFT, US_RIGHT };
 #if USE_ULTRASONIC
 void  ultra_init(void);

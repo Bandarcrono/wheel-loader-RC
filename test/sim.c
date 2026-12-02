@@ -10,6 +10,9 @@ int bno055_ok;
 static float fake_h;
 float bno055_heading(void) { return fake_h; }
 #endif
+#if USE_ULTRASONIC                              /* fake ultrasonics: path always clear */
+float ultra_cm(int which) { (void)which; return 999.0f; }
+#endif
 
 static struct pid pid[2];
 static float w[2], cnt[2], last[2];             /* wheel rpm, encoder counts */
@@ -54,18 +57,19 @@ int main(void)
     odom_zero();
     nav_auto(); t = run();
     printf("auto:    end at x=%.2f y=%.2f heading=%.1f deg in %.1f s\n", odom_x, odom_y, odom_th * 180 / PI, t);
-    assert(fabsf(odom_x - 4) < 0.05f && fabsf(odom_y + 4) < 0.05f);
+    assert(fabsf(odom_x) < 0.05f && fabsf(odom_y) < 0.05f);    /* Campanario loop: back at the start */
 
     odom_zero();                                /* line following: pushed 30 cm to the left at the start, */
     nav_auto(); odom_y = 0.3f;                  /* it must steer back onto the line y = 0, not cut a diagonal */
     float y_at_2 = 1, max_x = 0;
     for (int n = 0; state != IDLE && n < 100000; n++) {
         tick();
-        if (fabsf(odom_x - 2) < 0.01f && odom_th > -0.5f) y_at_2 = odom_y;
+        if (fabsf(odom_x - 2) < 0.01f && odom_dist < 3) y_at_2 = odom_y;    /* first leg only: the loop passes x = 2 again */
         if (odom_x > max_x) max_x = odom_x;
     }
     printf("pushed:  y at x=2 m: %.3f, corner overshoot to x=%.2f, end x=%.2f y=%.2f\n", y_at_2, max_x, odom_x, odom_y);
-    assert(fabsf(y_at_2) < 0.03f && fabsf(odom_x - 4) < 0.05f && fabsf(odom_y + 4) < 0.05f);
+    assert(fabsf(y_at_2) < 0.03f && fabsf(odom_x) < 0.05f && fabsf(odom_y) < 0.05f);
+    assert(max_x < 41);                         /* corner I (x = 40): stays inside a +-1 m walkway */
 #if USE_BNO055
     bno055_ok = 1; fake_h = 350 * PI / 180; odom_zero();
     fake_h = -170 * PI / 180; odom_update(0, 0);           /* 350 -> 190 deg = turned 160 deg clockwise */

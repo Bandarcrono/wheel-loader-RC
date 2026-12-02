@@ -1,6 +1,6 @@
 # RC tractor – wheel PID + navigation state machine
 
-Car-type steering: an MG996R servo turns the **whole front axle** around its centre through a gear pair (small gear on the servo, big toothed sector on the axle). The two encoder motors drive the **rear** wheels. Heading comes from the **BNO055** (falls back to the encoders if it is missing). GPS (NEO-6M) and 3 ultrasonics are switched on later in `Inc/config.h`.
+Car-type steering: an MG996R servo turns the **whole front axle** around its centre through a gear pair (small gear on the servo, big toothed sector on the axle). The two encoder motors drive the **rear** wheels. Heading comes from the **BNO055** (falls back to the encoders if it is missing). 3 ultrasonics stop the car in front of obstacles.
 The first single-wheel version (assignment 1, with its table, block diagram and explanation) is kept in [`v1_single_wheel/`](v1_single_wheel/README.md).
 
 ## What happens every 10 ms
@@ -49,7 +49,7 @@ BNO055 ───┴─> odometry ──> state machine ──> (v, w) ┤
 | `auto` | drive the route points in order, 10 s stop at each waypoint | GOTO (7) / WAIT (5) |
 | `u 20` | open loop 20 % duty on both motors (bring-up test) | OPEN (1) |
 | `look 0.3` | line following: aim 0.3 m ahead on the line (min 0.1, reset value `LOOKAHEAD_M`) | – |
-| `kt 3` | steering gain: turn rate = kt × angle to the aim point (also used by `go` and `turn`, reset value `K_TURN`) | – |
+| `kt 3` | steering gain: turn rate = kt × angle to the aim point (also used by `go` and `turn`, reset value `K_TURN`). Must be above 0. `kt` alone only shows it; same for `look`, `speed` and `tel` | – |
 | `sv 1500` | test: servo pulse in µs (clamped to `SERVO_MIN_US`..`SERVO_MAX_US`), motors stop | IDLE (0) |
 | `st 20` | test: steer the front wheels 20° left (`st -20` = right), motors stop | IDLE (0) |
 | `imu` | print BNO055 chip ID, heading and calibration | – |
@@ -99,26 +99,26 @@ A car can't turn sharper than its turning circle (about 0.55 m radius with 20° 
 
 **Coordinates** – (0, 0) is where you sent `zero`. **x** is the way the robot pointed at that moment, **y** is to its left. Always start a run from the same mark, pointing the same way.
 
-**The route** is a table of points at the top of `nav.c`. **It is a placeholder (2 m square)**: measure the real circuit and write its corners there.
+**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 142 m, clockwise, A → I → H → G → F → E → D → C → B → A, no stops on the way. Start at A pointing at I: **the first leg is 40 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from the start. For a short test on the floor use `goto`, or write a small table like this one:
 ```c
-//  x   y  stop  GPS lat, lon        stop = 1: waypoint (10 s stop).  stop = 0: just a corner to pass
-{ 2, 0, 1, 0, 0 },
-{ 2, 2, 1, 0, 0 },
-{ 0, 2, 1, 0, 0 },
-{ 0, 0, 0, 0, 0 },      /* back to the start */
+//  x   y  stop  stop = 1: waypoint (10 s stop).  stop = 0: just a corner to pass
+{ 2, 0, 1 },
+{ 2, 2, 1 },
+{ 0, 2, 1 },
+{ 0, 0, 0 },      /* back to the start */
 ```
 Give each waypoint a straight approach of at least ~1 m (add a corner point before it if needed), so the car arrives on the point and not beside it.
 
 **A curved route** is just many points with `stop = 0` close together, about every 0.2–0.3 m. A circle arc of radius R around the centre (cx, cy) has its points at `x = cx + R·cos(a)`, `y = cy + R·sin(a)` for angles a in steps of 15°. Example, 1 m straight, then a quarter circle of radius 1 m to the right, then 2 m straight (this is the route the curve test below used):
 ```c
-{ 1.000,  0.000, 0, 0, 0 },     /* straight */
-{ 1.259, -0.034, 0, 0, 0 },     /* quarter circle, centre (1, -1), R = 1, every 15 deg */
-{ 1.500, -0.134, 0, 0, 0 },
-{ 1.707, -0.293, 0, 0, 0 },
-{ 1.866, -0.500, 0, 0, 0 },
-{ 1.966, -0.741, 0, 0, 0 },
-{ 2.000, -1.000, 0, 0, 0 },
-{ 2.000, -3.000, 0, 0, 0 },     /* straight, end */
+{ 1.000,  0.000, 0 },     /* straight */
+{ 1.259, -0.034, 0 },     /* quarter circle, centre (1, -1), R = 1, every 15 deg */
+{ 1.500, -0.134, 0 },
+{ 1.707, -0.293, 0 },
+{ 1.866, -0.500, 0 },
+{ 1.966, -0.741, 0 },
+{ 2.000, -1.000, 0 },
+{ 2.000, -3.000, 0 },     /* straight, end */
 ```
 The car can't drive a curve tighter than its turning circle: radius ≈ wheelbase / tan(20°) = 0.185 / 0.364 ≈ **0.51 m**. Keep route curves at **R ≥ 0.7 m** so there is steering left to correct errors.
 
@@ -131,17 +131,14 @@ Everything here is done with serial commands, no rebuild. The status line after 
 5. **Curve.** Write the quarter-circle example above into the route, build, upload, then `zero` + `auto`. Put tape on the floor along the curve and see how far off it drives. Tune `look`, then `kt` the same way.
 6. Write the values you liked into `LOOKAHEAD_M`, `K_TURN` and `CRUISE_V` in `config.h` so they are the reset values.
 
-## Turning the other sensors on
+## Sensor switches
 
-`USE_BNO055` is now **1** (driver written). For the others: change the switch in `config.h` from 0 to 1 **and** add the driver file with the functions listed in `robot.h`. Nothing else changes.
+Both are **1** and have their driver. Set one to 0 in `config.h` to run without that part. There is no GPS on this car.
 
-| Switch | What changes | Driver to write | Functions |
+| Switch | What changes | Driver | Functions |
 |---|---|---|---|
-| `USE_BNO055` | `odom.c` takes the heading from the IMU instead of the wheels (no slip drift) | `Src/bno055.c` (I2C1 PB8/PB9) – **done** | `bno055_init()`, `bno055_heading()` in rad, + = left |
-| `USE_GPS` | **Only at waypoints**: `nav.c` calls `gps_checkpoint(lat, lon)`. If the fix is more than `GPS_RADIUS_M` (5 m) from the waypoint, it corrects `odom_x/odom_y`. Between waypoints GPS is not used. | `Src/gps.c` (USART3 PC10/PC11) | `gps_init()`, `gps_checkpoint()` |
-| `USE_ULTRASONIC` | GO and GOTO stop when the front reads under `OBST_STOP_CM` (30 cm) and continues when it clears | `Src/ultrasonic.c` (front, left, right) | `ultra_init()`, `ultra_cm(US_FRONT / US_LEFT / US_RIGHT)` |
-
-With a switch at 1 and no driver file the build fails at link ("undefined reference") – that is the reminder to add the file (and list it in `CMakeLists.txt` under "User defined sources").
+| `USE_BNO055` | `odom.c` takes the heading from the IMU instead of the wheels (no slip drift) | `Src/bno055.c` (I2C1 PB8/PB9) | `bno055_init()`, `bno055_heading()` in rad, + = left |
+| `USE_ULTRASONIC` | GO and GOTO stop when the front reads under `OBST_STOP_CM` (30 cm) and continue when it clears. `us` prints the 3 distances | `Src/ultrasonic.c` (front, left, right) | `ultra_init()`, `ultra_cm(US_FRONT / US_LEFT / US_RIGHT)` |
 
 ## Pins in use now
 
@@ -210,11 +207,11 @@ Telemetry keeps printing in every state, also when stopped, so you can push the 
 1. **Distance.** Put a tape on the floor. `zero`, then `go 3`. Measure the real distance. New `WHEEL_DIAM_M` = old × real distance / `x_m`. Repeat until three runs agree within 1 cm.
 2. **Turning.** `zero`, then `turn 90`, and check with a floor mark that the car really points 90° left. With the BNO055 this should be within 1–2°. If the curve is much wider or tighter than expected, `WHEELBASE_M` or the `SERVO_US_PER_DEG_L/R` values are wrong.
 3. **Straightness.** `zero`, `go 5`. Measure how far it ended to the side of the line. With the BNO055 holding the heading it should stay on the line; if it still drifts, check `SERVO_CENTER_US`.
-4. `zero`, then `goto 2 2` and check where it ends. Then `zero` + `auto` with the placeholder square, then write the real route.
+4. `zero`, then `goto 2 2` and check where it ends. `auto` drives the Campanario loop (40 m straight first): only run it at the real start mark A.
 
 ## Pending
 - Measured, not floor-calibrated yet: `WHEEL_DIAM_M` 86 mm, `TRACK_WIDTH_M` (rear) 195 mm, `WHEELBASE_M` (steering gear bolt to rear wheels) 185 mm. The front track (165 mm) is not used, because the whole front axle pivots. Servo centre/limits/µs-per-degree to find with test 0. Gear ratio and PPR still assumed. All gains and speeds are provisional.
 - Real route table for the circuit (corner points in metres, waypoint flags, waypoint lat/lon).
-- Drivers: `gps.c`, `ultrasonic.c` (pins for the 3 ultrasonics still to choose; HC-SR04 echo is 5 V, use 5 V-tolerant pins or a divider).
+- Ultrasonics: driver written (pins in `Src/ultrasonic.c`), **not tested on hardware**.
 - Obstacle go-around (now it only stops and waits = grade 1 of 2). Needs the left/right ultrasonics.
 - Arrival tolerance leaves ~2 cm / 2° per move; tighten `DIST_TOL_M` / `ANGLE_TOL` after tuning. Lost link stops only the RC drive commands (`f`/`b`/`l`/`r`/`c`); no stop on low battery yet.

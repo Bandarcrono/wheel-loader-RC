@@ -4,7 +4,6 @@
 
 /* ---------- Sensor switches: change 0 to 1 when the part is wired and its driver file exists ---------- */
 #define USE_BNO055      1   /* 1: heading from BNO055 (Src/bno055.c), 0: heading from encoders */
-#define USE_GPS         0   /* 1: GPS check at each waypoint (needs Src/gps.c, NEO-6M on USART3) */
 #define USE_ULTRASONIC  1   /* 1: 3x HC-SR04 (Src/ultrasonic.c): "us" command + go/goto stop if front < OBST_STOP_CM, 0: path always clear */
 
 /* ---------- Timing ---------- */
@@ -57,7 +56,6 @@
 #define DIST_TOL_M   0.02f        /* "arrived" tolerance */
 #define ANGLE_TOL    0.035f       /* "turned" tolerance [rad] = 2 deg */
 #define OBST_STOP_CM 30.0f        /* stop if front ultrasonic reads less than this */
-#define GPS_RADIUS_M 5.0f         /* waypoint area: GPS only corrects if we are outside it */
 
 #define PI 3.14159265f
 #endif

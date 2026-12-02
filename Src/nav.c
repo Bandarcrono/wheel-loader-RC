@@ -3,15 +3,23 @@
 #include <stdio.h>
 #include "robot.h"
 
-/* ---------- Route for "auto": 4 m forward, 90 deg right, 4 m forward ----------
+/* ---------- Route for "auto": Campanario loop, ~142 m, clockwise, A -> I -> H -> G -> F -> E -> D -> C -> B -> A ----------
+ * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
- * (so right turns are negative y). stop = 1: waypoint, stop 10 s there. lat/lon are only used when USE_GPS = 1.
+ * (so right turns are negative y). stop = 1: waypoint, stop 10 s there.
  * Car steering can't turn sharply: give each waypoint a straight approach of at least ~1 m
  * (add a corner point before it if needed), or the car may pass it by up to its turning radius. */
 #define WAYPOINT_WAIT_S 10
-static const struct { float x, y; int stop; float lat, lon; } route[] = {
-    { 4,  0, 0, 0, 0 },     /* 4 m straight ahead */
-    { 4, -4, 0, 0, 0 },     /* turn right, 4 m more */
+static const struct { float x, y; int stop; } route[] = {
+    { 40.00f,   0.00f, 0 },     /* I */
+    { 37.84f, -39.73f, 0 },     /* H */
+    { 27.30f, -38.11f, 0 },     /* G */
+    { 21.08f, -34.05f, 0 },     /* F */
+    { 14.86f, -26.22f, 0 },     /* E */
+    {  9.46f, -22.70f, 0 },     /* D */
+    {  2.70f, -19.46f, 0 },     /* C */
+    {  0.00f, -13.51f, 0 },     /* B */
+    {  0.00f,   0.00f, 0 },     /* A: back at the start, stops here */
 };
 #define ROUTE_LEN ((int)(sizeof route / sizeof route[0]))
 
@@ -68,9 +76,6 @@ static void done(void)
     if (step < 0) { nav_stop(); return; }
     if (state == GOTO && route[step].stop) {
         printf("# waypoint %d x=%.2f y=%.2f\r\n", step, odom_x, odom_y);
-#if USE_GPS
-        gps_checkpoint(route[step].lat, route[step].lon);   /* GPS is only used here */
-#endif
         wait_ticks = (uint32_t)(WAYPOINT_WAIT_S / TS);
         state = WAIT;
         return;

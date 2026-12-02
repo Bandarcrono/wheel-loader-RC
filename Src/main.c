@@ -38,9 +38,6 @@ int main(void)
     bno055_init();
 #endif
     odom_zero();
-#if USE_GPS
-    gps_init();
-#endif
 #if USE_ULTRASONIC
     ultra_init();
 #endif

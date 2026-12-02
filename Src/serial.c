@@ -113,9 +113,10 @@ static void run(const char *l)
     else if (!strcmp(cmd, "v"))    { man_v = a; nav_manual(man_v, man_w); }
     else if (!strcmp(cmd, "w"))    { man_w = a * PI / 180; nav_manual(man_v, man_w); }
     else if (!strcmp(cmd, "u"))    nav_open(a);
-    else if (!strcmp(cmd, "speed")) cruise_v = (a < 5 ? 5 : (a > 100 ? 100 : a)) * MAX_V / 100;   /* go/goto speed [% of top speed] */
-    else if (!strcmp(cmd, "look")) lookahead = a < 0.1f ? 0.1f : a;     /* line following aim distance [m] */
-    else if (!strcmp(cmd, "kt"))   k_turn = a;                           /* steering gain */
+    /* no number: only show the value (the status line below), like p/i/d */
+    else if (!strcmp(cmd, "speed")) { if (n > 1) cruise_v = (a < 5 ? 5 : (a > 100 ? 100 : a)) * MAX_V / 100; }   /* go/goto speed [% of top speed] */
+    else if (!strcmp(cmd, "look")) { if (n > 1) lookahead = a < 0.1f ? 0.1f : a; }     /* line following aim distance [m] */
+    else if (!strcmp(cmd, "kt"))   { if (n > 1 && a > 0) k_turn = a; }   /* steering gain; 0 or less would stop the car steering */
     else if (!strcmp(cmd, "sv"))   { nav_stop(); servo_us(a); }            /* test: raw pulse [us] */
     else if (!strcmp(cmd, "st"))   { nav_stop(); servo_steer(a * PI / 180); }   /* test: steering angle [deg] */
 #if USE_BNO055
@@ -124,7 +125,7 @@ static void run(const char *l)
 #if USE_ULTRASONIC
     else if (!strcmp(cmd, "us"))   { ultra_print(); return; }
 #endif
-    else if (!strcmp(cmd, "tel"))  tel_ms = a < 0 ? 0 : (uint32_t)a;    /* radio telemetry every <ms>, 0 = off */
+    else if (!strcmp(cmd, "tel"))  { if (n > 1) tel_ms = a < 0 ? 0 : (uint32_t)a; }    /* radio telemetry every <ms>, 0 = off */
     else if (!strcmp(cmd, "s"))    { man_v = man_w = man_steer = 0; nav_stop(); }
     else if (!strcmp(cmd, "p"))    { if (n > 1) Kp = a; }    /* no number: only show the gains */
     else if (!strcmp(cmd, "i"))    { if (n > 1) Ki = a; }
