@@ -1,0 +1,8 @@
+C:/dev/agent-work/control-automation/control-implementation/Inc/core_cm4.h:1684:22:__NVIC_EnableIRQ	16	static,ignoring_inline_asm
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:19:6:serial_init	8	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:41:13:rx	24	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:54:6:USART2_IRQHandler	8	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:55:6:UART5_IRQHandler	8	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:67:5:__io_putchar	24	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:92:13:run	144	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:138:6:serial_poll	24	static

@@ -1,0 +1,14 @@
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:32:14:wrap	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:39:14:clampf	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:41:6:nav_stop	4	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:42:6:nav_open	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:43:6:nav_manual	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:46:6:nav_drive	32	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:47:6:nav_go	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:48:6:nav_turn	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:49:6:nav_goto	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:51:13:start_step	24	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:62:6:nav_auto	8	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:65:13:done	32	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:82:12:blocked	8	static
+C:/dev/agent-work/control-automation/control-implementation/Src/nav.c:84:6:nav_step	72	static

@@ -1,0 +1,5 @@
+C:/dev/agent-work/control-automation/control-implementation/Inc/core_cm4.h:1814:22:__NVIC_SetPriority	16	static
+C:/dev/agent-work/control-automation/control-implementation/Inc/core_cm4.h:2022:26:SysTick_Config	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/main.c:16:6:SystemInit	4	static
+C:/dev/agent-work/control-automation/control-implementation/Src/main.c:21:6:SysTick_Handler	4	static
+C:/dev/agent-work/control-automation/control-implementation/Src/main.c:27:5:main	216	static

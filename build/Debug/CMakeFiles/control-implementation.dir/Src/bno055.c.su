@@ -1,0 +1,8 @@
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:19:13:delay_ms	24	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:26:12:wait	24	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:39:12:start	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:47:12:write_reg	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:59:12:read_regs	32	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:76:6:bno055_init	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:107:7:bno055_heading	16	static
+C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c:119:6:bno055_print	40	static

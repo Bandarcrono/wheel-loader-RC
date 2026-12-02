@@ -1,0 +1,80 @@
+[
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\syscall.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\syscall.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/syscall.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/syscall.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\sysmem.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\sysmem.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/sysmem.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/sysmem.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\main.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\main.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/main.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/main.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -x assembler-with-cpp -MMD -MP -o CMakeFiles\\control-implementation.dir\\Src\\startup_stm32f446xx.S.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\startup_stm32f446xx.S",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/startup_stm32f446xx.S",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/startup_stm32f446xx.S.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\motor.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\motor.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/motor.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/motor.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\encoder.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\encoder.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/encoder.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/encoder.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\pid.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\pid.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/pid.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/pid.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\odom.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\odom.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/odom.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/odom.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\nav.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\nav.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/nav.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/nav.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\serial.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\serial.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/serial.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/serial.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\servo.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\servo.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/servo.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/servo.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\bno055.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\bno055.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/bno055.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/bno055.c.obj"
+},
+{
+  "directory": "C:/dev/agent-work/control-automation/control-implementation/build/Debug",
+  "command": "C:\\Users\\crono\\AppData\\Local\\stm32cube\\bundles\\gnu-tools-for-stm32\\14.3.1+st.2\\bin\\arm-none-eabi-gcc.exe -DDEBUG -DRTE_DEVICE_STARTUP_STM32F4XX -IC:/dev/agent-work/control-automation/control-implementation/Inc -fdata-sections -ffunction-sections -Wl,--gc-sections -Wno-comment -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mlittle-endian -mthumb -std=gnu11 -fstack-usage -Wall -Wextra -Wpedantic -Wno-unused-parameter -O0 -g3 -ggdb -o CMakeFiles\\control-implementation.dir\\Src\\ultrasonic.c.obj -c C:\\dev\\agent-work\\control-automation\\control-implementation\\Src\\ultrasonic.c",
+  "file": "C:/dev/agent-work/control-automation/control-implementation/Src/ultrasonic.c",
+  "output": "C:/dev/agent-work/control-automation/control-implementation/build/Debug/CMakeFiles/control-implementation.dir/Src/ultrasonic.c.obj"
+}
+]
