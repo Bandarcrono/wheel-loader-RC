@@ -130,7 +130,7 @@ int main(int argc, char **argv)
     else {
         assert(state == IDLE && return_seen);
         assert(min_y < -.45f);
-        if (!strcmp(mode, "auto")) assert(hypotf(x, y) < .06f);          /* the route ends back at A */
+        if (!strcmp(mode, "auto")) assert(hypotf(x, y + 2) < .06f);      /* the route ends at J, 2 m before A */
         else assert(hypotf(x - 6, y) < .05f);
     }
     puts("PASS");

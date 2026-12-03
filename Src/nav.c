@@ -3,9 +3,10 @@
 #include <stdio.h>
 #include "robot.h"
 
-/* ---------- Route for "auto": Campanario loop, ~139 m, clockwise, A -> I -> H -> G -> C -> B -> A ----------
+/* ---------- Route for "auto": Campanario loop, ~138 m, clockwise, A -> I -> H -> G -> C -> B -> J ----------
  * I -> H is 37.73 m and leaves I 1 deg to the left of a square corner (89 deg right turn). G -> C is one straight line.
- * The last line is B -> A: the car ends on the start mark. All of this was decided by the team on the circuit.
+ * The last line is B -> J. J is on the line B -> A, 2 m before A: the car stops 2 m short of the start mark.
+ * All of this was decided by the team on the circuit.
  * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
  * (so right turns are negative y). stop = 1: waypoint, stop 10 s there.
@@ -15,10 +16,10 @@
 static const struct { float x, y; int stop; } route[] = {
     { 38.50f,   0.00f, 0 },     /* I: 38.5 m from A (was 40, shortened 1.5 m by the team) */
     { 39.16f, -37.72f, 0 },     /* H: 37.73 m from I (2 m shorter), 1 deg to the left of a square corner */
-    { 27.30f, -37.72f, 0 },     /* G: straight below H on the map (same distance to the right of the start line) */
-    {  2.70f, -19.46f, 0 },     /* C: straight from G */
+    { 25.30f, -37.72f, 0 },     /* G: straight below H on the map, 13.86 m from it (2 m further down) */
+    {  0.37f, -17.57f, 0 },     /* C: straight from G, 3 m further along that line */
     {  0.00f, -13.51f, 0 },     /* B */
-    {  0.00f,   0.00f, 0 },     /* A: back at the start, stops here */
+    {  0.00f,  -2.00f, 0 },     /* J: level with A, 2 m before it coming from B. Stops here */
 };
 #define ROUTE_LEN ((int)(sizeof route / sizeof route[0]))
 
