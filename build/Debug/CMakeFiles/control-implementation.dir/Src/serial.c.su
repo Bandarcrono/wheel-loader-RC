@@ -4,5 +4,5 @@ C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:41:13:r
 C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:54:6:USART2_IRQHandler	8	static
 C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:55:6:UART5_IRQHandler	8	static
 C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:67:5:__io_putchar	24	static
-C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:92:13:run	144	static
-C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:138:6:serial_poll	24	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:92:13:run	160	static
+C:/dev/agent-work/control-automation/control-implementation/Src/serial.c:140:6:serial_poll	24	static

@@ -40,13 +40,13 @@
 #define IMU_SIGN         -1       /* BNO heading grows clockwise; we use + = left. Flip if heading_deg turns the wrong way */
 
 /* ---------- Wheel speed PID (PROVISIONAL gains, change live with p/i/d commands) ---------- */
-#define KP_INIT      5.0f
-#define KI_INIT      2.0f         /* navigation needs I so the wheels really reach the asked speed */
-#define KD_INIT      0.0f
+#define KP_INIT      8.0f
+#define KI_INIT      7.0f         /* navigation needs I so the wheels really reach the asked speed */
+#define KD_INIT      0.2f
 #define U_MAX        100.0f       /* output limit [% duty] */
 
 /* ---------- Navigation (PROVISIONAL) ---------- */
-#define CRUISE_V     0.30f        /* forward speed in go/goto/auto at reset [m/s], change live with "speed <0-100>" */
+#define CRUISE_V     0.60f        /* forward speed in go/goto/auto at reset [m/s] = speed 100 (= MAX_V), change live with "speed <0-100>" */
 #define MAX_V        0.60f        /* "speed 100" = this [m/s] (motors top out ~0.6 m/s with no load, with gear 43) */
 #define TURN_W       1.0f         /* max turn rate [rad/s] */
 #define K_DIST       2.0f         /* slow down near the target: v = K_DIST * remaining */
@@ -54,7 +54,7 @@
 #define HEADING_TRIM_DEG 1.0f    /* the car drifts this many degrees to the LEFT of where it thinks it goes: the whole map is turned
                                     this much to the right to cancel it. Negative = drifts right. Change live with "trim" */
 #define LOOKAHEAD_M  0.30f        /* goto/auto aim this far ahead on the line [m]: bigger = smoother, smaller = tighter. "look" */
-#define TURN_V       0.15f        /* speed while turning on an arc (turn, sharp goto) at reset [m/s], scales with "speed" */
+#define TURN_V       0.30f        /* speed while turning on an arc (turn, sharp goto) at reset [m/s], scales with "speed". Keep = CRUISE_V / 2 */
 #define DIST_TOL_M   0.02f        /* "arrived" tolerance */
 #define ANGLE_TOL    0.035f       /* "turned" tolerance [rad] = 2 deg */
 #define OBST_STOP_CM 30.0f        /* stop if front ultrasonic reads less than this */
