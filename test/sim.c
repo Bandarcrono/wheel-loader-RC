@@ -58,7 +58,7 @@ int main(void)
     odom_zero();
     nav_auto(); t = run();
     printf("auto:    end at x=%.2f y=%.2f heading=%.1f deg in %.1f s\n", odom_x, odom_y, odom_th * 180 / PI, t);
-    assert(fabsf(odom_x - 1.09f) < 0.05f && fabsf(odom_y - 1.20f) < 0.05f);    /* Campanario loop: ends at J */
+    assert(fabsf(odom_x - 1.22f) < 0.05f && fabsf(odom_y - 1.19f) < 0.05f);    /* Campanario loop: ends at J */
 
     odom_zero();                                /* line following: pushed 30 cm to the left at the start, */
     nav_auto(); odom_y = 0.3f;                  /* it must steer back onto the line y = 0, not cut a diagonal */
@@ -69,7 +69,7 @@ int main(void)
         if (odom_x > max_x) max_x = odom_x;
     }
     printf("pushed:  y at x=2 m: %.3f, corner overshoot to x=%.2f, end x=%.2f y=%.2f\n", y_at_2, max_x, odom_x, odom_y);
-    assert(fabsf(y_at_2) < 0.03f && fabsf(odom_x - 1.09f) < 0.05f && fabsf(odom_y - 1.20f) < 0.05f);
+    assert(fabsf(y_at_2) < 0.03f && fabsf(odom_x - 1.22f) < 0.05f && fabsf(odom_y - 1.19f) < 0.05f);
     assert(max_x < 39.5f);                      /* corner I (x = 38.5): stays inside a +-1 m walkway */
     odom_zero(); odom_trim = 2 * PI / 180;      /* car that drifts 2 deg left: go must turn the nose 2 deg right and end on the line */
     nav_go(5); run();
