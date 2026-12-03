@@ -5,10 +5,8 @@
 
 /* ---------- Route for "auto": Campanario loop, ~140 m, clockwise, A -> I -> H -> G -> C -> B -> J ----------
  * The last line is B -> J. J was 1 m ahead of A (towards I); the line was then made 1.2 m longer in the same direction,
- * and turned 0.5 deg to the right around B: with the 1 deg "trim" that is 1.5 deg on this line only.
- * The car ends 1.22 m ahead of the start mark and 1.19 m to its left.
- * 89 deg right turn at I (91 deg inside the corner): on I -> H the car went too far right, so this line is 1 deg to the left.
- * G -> C is one straight line (decided by the team).
+ * so the car ends 1.09 m ahead of the start mark and 1.20 m to its left.
+ * 90 deg corner at I, G -> C is one straight line (decided by the team). No drift angles in the table or in "trim".
  * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
  * (so right turns are negative y). stop = 1: waypoint, stop 10 s there.
@@ -17,11 +15,11 @@
 #define WAYPOINT_WAIT_S 10
 static const struct { float x, y; int stop; } route[] = {
     { 38.50f,   0.00f, 0 },     /* I: 38.5 m from A (was 40, shortened 1.5 m by the team) */
-    { 39.19f, -39.72f, 0 },     /* H: 39.73 m from I, 1 deg to the left of a square corner */
+    { 38.50f, -39.73f, 0 },     /* H: square corner at I */
     { 27.30f, -38.11f, 0 },     /* G */
     {  2.70f, -19.46f, 0 },     /* C: straight from G */
     {  0.00f, -13.51f, 0 },     /* B */
-    {  1.22f,   1.19f, 0 },     /* J: line from B through (1, 0), 1.2 m longer, turned 0.5 deg right. Stops here */
+    {  1.09f,   1.20f, 0 },     /* J: line from B through (1, 0), 1.2 m longer. Stops here */
 };
 #define ROUTE_LEN ((int)(sizeof route / sizeof route[0]))
 
