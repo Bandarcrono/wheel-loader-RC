@@ -1,6 +1,6 @@
 # RC tractor – wheel PID + navigation state machine
 
-Car-type steering: an MG996R servo turns the **whole front axle** around its centre through a gear pair (small gear on the servo, big toothed sector on the axle). The two encoder motors drive the **rear** wheels. Heading comes from the **BNO055** (falls back to the encoders if it is missing). 3 ultrasonics stop the car in front of obstacles.
+Car-type steering: an MG996R servo turns the **whole front axle** around its centre through a gear pair (small gear on the servo, big toothed sector on the axle). The two encoder motors drive the **rear** wheels. Heading comes from the **BNO055** (falls back to the encoders if it is missing).
 The first single-wheel version (assignment 1, with its table, block diagram and explanation) is kept in [`v1_single_wheel/`](v1_single_wheel/README.md).
 
 ## What happens every 10 ms
@@ -9,7 +9,7 @@ The first single-wheel version (assignment 1, with its table, block diagram and 
 encoders ─┐                                         ┌─> steering angle = atan(wheelbase·w / v) ──> servo (TIM4)
 BNO055 ───┴─> odometry ──> state machine ──> (v, w) ┤
              x, y, heading,  IDLE / MANUAL / GO /     └─> rear rpm = (v ∓ w·track/2)·60/(π·D) ──> 2 × PID ──> PWM ──> DRV8871
-             distance        TURN / GOTO / WAIT / OBSTACLE
+             distance        TURN / GOTO / WAIT
 ```
 
 ## Files
@@ -58,7 +58,7 @@ BNO055 ───┴─> odometry ──> state machine ──> (v, w) ┤
 | `s` | stop: motors coast, PID memory cleared (the servo stays where it is) | IDLE (0) |
 | `p` / `i` / `d` + number | change Kp / Ki / Kd live; the reply line shows `Kp= Ki= Kd=`. `p` alone only shows them | – |
 
-Telemetry every 100 ms: `t_ms,state,x_m,y_m,heading_deg,refL,rpmL,refR,rpmR,uL,uR,steer_deg`. OBSTACLE is state 6.
+Telemetry every 100 ms: `t_ms,state,x_m,y_m,heading_deg,refL,rpmL,refR,rpmR,uL,uR,steer_deg`.
 
 ### Driving by hand through the HC-12
 
@@ -72,7 +72,6 @@ Telemetry every 100 ms: `t_ms,state,x_m,y_m,heading_deg,refL,rpmL,refR,rpmR,uL,u
 ```c
 case GO: {
     float rem = target - odom_dist;                                   // metres left
-    if (rem > 0 && ultra_cm(US_FRONT) < OBST_STOP_CM) { ... state = OBSTACLE; break; }
     if (fabsf(rem) < DIST_TOL_M) { done(); break; }                   // arrived
     v_cmd = clampf(K_DIST * rem, CRUISE_V);                           // slows down near the target
     w_cmd = clampf(K_TURN * wrap(hold_th - odom_th), TURN_W);         // keeps the line straight
@@ -134,12 +133,11 @@ Everything here is done with serial commands, no rebuild. The status line after 
 
 ## Sensor switches
 
-Both are **1** and have their driver. Set one to 0 in `config.h` to run without that part. There is no GPS on this car.
+Set it to 0 in `config.h` to run without the IMU. There is no GPS and no ultrasonic sensor in this firmware: the car does not detect obstacles.
 
 | Switch | What changes | Driver | Functions |
 |---|---|---|---|
 | `USE_BNO055` | `odom.c` takes the heading from the IMU instead of the wheels (no slip drift) | `Src/bno055.c` (I2C1 PB8/PB9) | `bno055_init()`, `bno055_heading()` in rad, + = left |
-| `USE_ULTRASONIC` | GO and GOTO stop when the front reads under `OBST_STOP_CM` (30 cm) and continue when it clears. `us` prints the 3 distances | `Src/ultrasonic.c` (front, left, right) | `ultra_init()`, `ultra_cm(US_FRONT / US_LEFT / US_RIGHT)` |
 
 ## Pins in use now
 
@@ -213,6 +211,4 @@ Telemetry keeps printing in every state, also when stopped, so you can push the 
 ## Pending
 - Measured, not floor-calibrated yet: `WHEEL_DIAM_M` 86 mm, `TRACK_WIDTH_M` (rear) 195 mm, `WHEELBASE_M` (steering gear bolt to rear wheels) 185 mm. The front track (165 mm) is not used, because the whole front axle pivots. Servo centre/limits/µs-per-degree to find with test 0. Gear ratio and PPR still assumed. All gains and speeds are provisional.
 - Real route table for the circuit (corner points in metres, waypoint flags, waypoint lat/lon).
-- Ultrasonics: driver written (pins in `Src/ultrasonic.c`), **not tested on hardware**.
-- Obstacle go-around (now it only stops and waits = grade 1 of 2). Needs the left/right ultrasonics.
 - Arrival tolerance leaves ~2 cm / 2° per move; tighten `DIST_TOL_M` / `ANGLE_TOL` after tuning. Lost link stops only the RC drive commands (`f`/`b`/`l`/`r`/`c`); no stop on low battery yet.

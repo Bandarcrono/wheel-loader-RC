@@ -1,18 +1,14 @@
 /* PC test of pid.c + odom.c + nav.c against a simple motor model. Run from the project folder:
- *   gcc -IInc test/sim.c Src/pid.c Src/odom.c Src/nav.c Src/avoidance.c -lm -o sim && ./sim */
+ *   gcc -IInc test/sim.c Src/pid.c Src/odom.c Src/nav.c -lm -o sim && ./sim */
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include "robot.h"
-volatile uint32_t ms;
 
 #if USE_BNO055                                  /* fake IMU: off for the drive tests, used once for the wrap check */
 int bno055_ok;
 static float fake_h;
 float bno055_heading(void) { return fake_h; }
-#endif
-#if USE_ULTRASONIC                              /* fake ultrasonics: path always clear */
-float ultra_cm(int which) { (void)which; return 999.0f; }
 #endif
 
 static struct pid pid[2];
@@ -20,7 +16,6 @@ static float w[2], cnt[2], last[2];             /* wheel rpm, encoder counts */
 
 static void tick(void)
 {
-    ms += 10;
     int32_t d[2];
     for (int s = 0; s < 2; s++) {
         cnt[s] += w[s] / 60 * COUNTS_PER_REV * TS;

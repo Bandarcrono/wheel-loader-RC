@@ -29,7 +29,7 @@ void odom_update(int32_t dl, int32_t dr);
 void odom_zero(void);                          /* here and now = (0, 0), heading 0 */
 
 /* nav.c - state machine */
-enum state { IDLE, OPEN, MANUAL, GO, TURN, WAIT, OBSTACLE, GOTO, AVOID };
+enum state { IDLE, OPEN, MANUAL, GO, TURN, WAIT, STATE_6_UNUSED, GOTO };   /* 6 is kept so GOTO stays 7 in the telemetry */
 extern enum state state;
 extern float v_cmd, w_cmd;                     /* asked speed [m/s] and turn rate [rad/s] */
 extern float steer_cmd, w_drive;               /* output: steering angle [rad, + = left] and the turn rate the car really does */
@@ -45,12 +45,6 @@ void nav_turn(float degrees);                  /* -180..180, + = left */
 void nav_goto(float x, float y);               /* drive to a point [m] */
 void nav_auto(void);                           /* run the route table in nav.c */
 void nav_step(void);                           /* call every TS */
-
-/* avoidance.c: bounded right-hand detour, original segment retained. */
-void avoidance_begin(float sx, float sy, float gx, float gy);
-void avoidance_cancel(void);
-int  avoidance_step(void);                     /* 1: back on original line, 0: running/held */
-int  avoidance_power_off(void);                /* braking or latched stop: zero motor output */
 
 /* servo.c - steering servo, TIM4_CH1 on PB6 */
 void servo_init(void);
@@ -70,16 +64,6 @@ extern int bno055_ok;                          /* 0: not found or I2C error -> h
 void  bno055_init(void);
 float bno055_heading(void);                    /* [rad], + = turning left */
 void  bno055_print(void);                      /* "imu" command */
-#endif
-
-enum { US_FRONT, US_LEFT, US_RIGHT };
-#if USE_ULTRASONIC
-void  ultra_init(void);
-float ultra_cm(int which);                     /* last distance [cm], 999 = no echo */
-void  ultra_step(void);                        /* call every TS: fires front A3/D9 every 60 ms */
-void  ultra_print(void);                       /* "us" command */
-#else
-#define ultra_cm(which) 999.0f                 /* no sensor: path always clear */
 #endif
 
 #endif
