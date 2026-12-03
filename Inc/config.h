@@ -28,7 +28,7 @@
 /* ---------- Steering servo MG996R on D10 (PB6, TIM4_CH1, 50 Hz): find the limits with "sv" ----------
  * The servo's small gear turns the big toothed sector, which turns the WHOLE front axle around its centre.
  * So the axle turns less than the servo (gear reduction) and the other way round (gear pair). */
-#define SERVO_CENTER_US  1650     /* pulse with the front axle straight [us], 1650 by test (was 1700) */
+#define SERVO_CENTER_US  1675     /* pulse with the front axle straight [us]. 1650 by eye; go 7 logs needed a steady 1.3 deg correction = 25 us */
 #define SERVO_MIN_US     1375     /* RIGHT limit: 20 deg right at 1375, by test */
 #define SERVO_MAX_US     2050     /* LEFT limit: 20 deg left at 2050, by test */
 /* the limits are where the axle is at MAX_STEER_DEG, so the scale per side follows from them (the gears are not symmetric) */

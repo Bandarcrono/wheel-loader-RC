@@ -99,7 +99,7 @@ A car can't turn sharper than its turning circle (about 0.55 m radius with 20° 
 
 **Coordinates** – (0, 0) is where you sent `zero`. **x** is the way the robot pointed at that moment, **y** is to its left. Always start a run from the same mark, pointing the same way.
 
-**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 143 m, clockwise, A → I → H → G → C → B → A (90° corner at I, G → C is one straight line), no stops on the way. Start at A pointing at I: **the first leg is 40 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from the start. For a short test on the floor use `goto`, or write a small table like this one:
+**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 140 m, clockwise, A → I → H → G → C → B → A (90° corner at I, G → C is one straight line), no stops on the way. Start at A pointing at I: **the first leg is 38.5 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from the start. For a short test on the floor use `goto`, or write a small table like this one:
 ```c
 //  x   y  stop  stop = 1: waypoint (10 s stop).  stop = 0: just a corner to pass
 { 2, 0, 1 },
@@ -207,7 +207,7 @@ Telemetry keeps printing in every state, also when stopped, so you can push the 
 1. **Distance.** Put a tape on the floor. `zero`, then `go 3`. Measure the real distance. New `WHEEL_DIAM_M` = old × real distance / `x_m`. Repeat until three runs agree within 1 cm.
 2. **Turning.** `zero`, then `turn 90`, and check with a floor mark that the car really points 90° left. With the BNO055 this should be within 1–2°. If the curve is much wider or tighter than expected, `WHEELBASE_M` or the `SERVO_US_PER_DEG_L/R` values are wrong.
 3. **Straightness.** `zero`, `go 5`. Measure how far it ended to the side of the line. With the BNO055 holding the heading it should stay on the line; if it still drifts, check `SERVO_CENTER_US`.
-4. `zero`, then `goto 2 2` and check where it ends. `auto` drives the Campanario loop (40 m straight first): only run it at the real start mark A.
+4. `zero`, then `goto 2 2` and check where it ends. `auto` drives the Campanario loop (38.5 m straight first): only run it at the real start mark A.
 
 ## Pending
 - Measured, not floor-calibrated yet: `WHEEL_DIAM_M` 86 mm, `TRACK_WIDTH_M` (rear) 195 mm, `WHEELBASE_M` (steering gear bolt to rear wheels) 185 mm. The front track (165 mm) is not used, because the whole front axle pivots. Servo centre/limits/µs-per-degree to find with test 0. Gear ratio and PPR still assumed. All gains and speeds are provisional.

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "robot.h"
 
-/* ---------- Route for "auto": Campanario loop, ~143 m, clockwise, A -> I -> H -> G -> C -> B -> A ----------
+/* ---------- Route for "auto": Campanario loop, ~140 m, clockwise, A -> I -> H -> G -> C -> B -> A ----------
  * 90 deg corner at I, G -> C is one straight line (decided by the team).
  * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
@@ -12,8 +12,8 @@
  * (add a corner point before it if needed), or the car may pass it by up to its turning radius. */
 #define WAYPOINT_WAIT_S 10
 static const struct { float x, y; int stop; } route[] = {
-    { 40.00f,   0.00f, 0 },     /* I */
-    { 40.00f, -39.73f, 0 },     /* H: square corner at I */
+    { 38.50f,   0.00f, 0 },     /* I: 38.5 m from A (was 40, shortened 1.5 m by the team) */
+    { 38.50f, -39.73f, 0 },     /* H: square corner at I, so it moved with I */
     { 27.30f, -38.11f, 0 },     /* G */
     {  2.70f, -19.46f, 0 },     /* C: straight from G */
     {  0.00f, -13.51f, 0 },     /* B */

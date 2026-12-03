@@ -69,7 +69,7 @@ int main(void)
     }
     printf("pushed:  y at x=2 m: %.3f, corner overshoot to x=%.2f, end x=%.2f y=%.2f\n", y_at_2, max_x, odom_x, odom_y);
     assert(fabsf(y_at_2) < 0.03f && fabsf(odom_x) < 0.05f && fabsf(odom_y) < 0.05f);
-    assert(max_x < 41);                         /* corner I (x = 40): stays inside a +-1 m walkway */
+    assert(max_x < 39.5f);                      /* corner I (x = 38.5): stays inside a +-1 m walkway */
 #if USE_BNO055
     bno055_ok = 1; fake_h = 350 * PI / 180; odom_zero();
     fake_h = -170 * PI / 180; odom_update(0, 0);           /* 350 -> 190 deg = turned 160 deg clockwise */
