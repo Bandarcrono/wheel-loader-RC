@@ -18,9 +18,10 @@ def run(command):
 
 with tempfile.TemporaryDirectory(prefix='wheel-loader-tests-') as tmp:
     tmp = Path(tmp)
-    for name, source in [('regression','test/sim.c'), ('avoid','test/avoid_sim.c')]:
-        run(flags + ['-IInc', source] + sources + ['-lm', '-o', tmp / name])
-    run(flags + ['-Itest/mock', '-IInc', 'test/ultrasonic_test.c', 'Src/ultrasonic.c', '-lm', '-o', tmp / 'ultrasonic'])
+    on = ['-DUSE_ULTRASONIC=1']                   # sensor/bypass code is tested even while config.h switches it off
+    run(flags + ['-IInc', 'test/sim.c'] + sources + ['-lm', '-o', tmp / 'regression'])
+    run(flags + on + ['-IInc', 'test/avoid_sim.c'] + sources + ['-lm', '-o', tmp / 'avoid'])
+    run(flags + on + ['-Itest/mock', '-IInc', 'test/ultrasonic_test.c', 'Src/ultrasonic.c', '-lm', '-o', tmp / 'ultrasonic'])
     run([tmp / 'regression'])
     run([tmp / 'ultrasonic'])
     modes = ['boundary','goto','go','auto','slow','rotated','close','end','glitch','gone','second','cancel']

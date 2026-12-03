@@ -4,7 +4,9 @@
 
 /* ---------- Sensor switches: change 0 to 1 when the part is wired and its driver file exists ---------- */
 #define USE_BNO055      1   /* 1: heading from BNO055 (Src/bno055.c), 0: heading from encoders */
-#define USE_ULTRASONIC  1   /* 1: front HC-SR04 only, Trig A3/PB0 and Echo D9/PC7 */
+#ifndef USE_ULTRASONIC
+#define USE_ULTRASONIC  0   /* 0: no obstacle detection (team decision). 1: front HC-SR04 on A3/D9 + right-hand bypass */
+#endif
 
 /* ---------- Timing ---------- */
 #define F_CPU        16000000UL   /* default HSI clock, no PLL */

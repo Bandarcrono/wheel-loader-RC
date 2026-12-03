@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "stm32f446xx.h"
 #include "robot.h"
+#if USE_ULTRASONIC                              /* switched off in config.h: nothing below is built */
 
 #define NO_ECHO 999.0f
 #define ECHO_MASK (1u << 7)
@@ -92,3 +93,4 @@ void ultra_print(void)
 {
     printf("# us front=%.1f cm (Trig=A3 Echo=D9; 999=no usable echo; sides disabled)\r\n", front_cm);
 }
+#endif

@@ -99,7 +99,7 @@ A car can't turn sharper than its turning circle (about 0.55 m radius with 20° 
 
 **Coordinates** – (0, 0) is where you sent `zero`. **x** is the way the robot pointed at that moment, **y** is to its left. Always start a run from the same mark, pointing the same way.
 
-**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 138 m, clockwise, A → I → H → G → C → B → J (I → H is 37.7 m and leaves I 1° to the left of a square corner; G → C is one straight line; the last line is B → J, where J is level with A and 2 m before it, so the car stops 2 m short of the start mark), no stops on the way. Start at A pointing at I: **the first leg is 38.5 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from J. For a short test on the floor use `goto`, or write a small table like this one:
+**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 138 m, clockwise, A → I → H → G → C → B → J (I → H is 37.7 m and leaves I 1° to the left of a square corner; G → C is one straight line; the last line is B → J, 10.5 m long and 5° below the line B → A, so the car stops 3.0 m before the start mark and 0.9 m below it), no stops on the way. Start at A pointing at I: **the first leg is 38.5 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from J. For a short test on the floor use `goto`, or write a small table like this one:
 ```c
 //  x   y  stop  stop = 1: waypoint (10 s stop).  stop = 0: just a corner to pass
 { 2, 0, 1 },
@@ -138,9 +138,11 @@ Set one to 0 in `config.h` to run without that part. There is no GPS on this car
 | Switch | What changes | Driver | Functions |
 |---|---|---|---|
 | `USE_BNO055` | `odom.c` takes the heading from the IMU instead of the wheels (no slip drift) | `Src/bno055.c` (I2C1 PB8/PB9) | `bno055_init()`, `bno055_heading()` in rad, + = left |
-| `USE_ULTRASONIC` | One front HC-SR04. `go`, `goto` and `auto` go around a small obstacle on the right (see below). `us` prints the distance | `Src/ultrasonic.c` (Trig A3/PB0, Echo D9/PC7), `Src/avoidance.c` | `ultra_init()`, `ultra_step()`, `ultra_cm()`, `ultra_close()` |
+| `USE_ULTRASONIC` | **0 now: no obstacle detection.** Set to 1 to switch it on: one front HC-SR04, `go`, `goto` and `auto` go around a small obstacle on the right (see below). `us` prints the distance | `Src/ultrasonic.c` (Trig A3/PB0, Echo D9/PC7), `Src/avoidance.c` | `ultra_init()`, `ultra_step()`, `ultra_cm()`, `ultra_close()` |
 
 ## Obstacles (front ultrasonic)
+
+**Switched off** (`USE_ULTRASONIC 0` in `config.h`): the car does not detect obstacles. With 1 it works as below.
 
 Detailed notes in Spanish, with the test steps: [`README_EVASION.md`](README_EVASION.md).
 
