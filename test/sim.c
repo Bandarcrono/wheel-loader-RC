@@ -42,6 +42,7 @@ static float run(void) { int n = 0; while (state != IDLE && n < 100000) { tick()
 int main(void)
 {
     odom_trim = 0;                              /* the checks below are for a car with no drift */
+    cruise_v = 0.30f; Kp = 5; Ki = 2; Kd = 0;   /* fixed here: the tuning in config.h changes, the logic under test does not */
     nav_go(2); float t = run();
     printf("go 2:    dist=%.3f m heading=%.1f deg in %.1f s\n", odom_dist, odom_th * 180 / PI, t);
     assert(fabsf(odom_dist - 2) < 0.03f);
