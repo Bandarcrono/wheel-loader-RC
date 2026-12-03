@@ -133,11 +133,23 @@ Everything here is done with serial commands, no rebuild. The status line after 
 
 ## Sensor switches
 
-Set it to 0 in `config.h` to run without the IMU. There is no GPS and no ultrasonic sensor in this firmware: the car does not detect obstacles.
+Set one to 0 in `config.h` to run without that part. There is no GPS on this car.
 
 | Switch | What changes | Driver | Functions |
 |---|---|---|---|
 | `USE_BNO055` | `odom.c` takes the heading from the IMU instead of the wheels (no slip drift) | `Src/bno055.c` (I2C1 PB8/PB9) | `bno055_init()`, `bno055_heading()` in rad, + = left |
+| `USE_ULTRASONIC` | One front HC-SR04. `go`, `goto` and `auto` go around a small obstacle on the right (see below). `us` prints the distance | `Src/ultrasonic.c` (Trig A3/PB0, Echo D9/PC7), `Src/avoidance.c` | `ultra_init()`, `ultra_step()`, `ultra_cm()`, `ultra_close()` |
+
+## Obstacles (front ultrasonic)
+
+Detailed notes in Spanish, with the test steps: [`README_EVASION.md`](README_EVASION.md).
+
+1. In `go` (forward), `goto` and `auto`, **two front readings in a row at 70 cm or less** (`OBST_STOP_CM`, `ULTRA_CONFIRM`) stop the motors. One stray echo is ignored.
+2. Once stopped, if nothing is at 70 cm or less any more (it moved, or it was an echo), the car carries on along the same line.
+3. If the obstacle is still there, it plans a detour **0.55 m to the right** at 0.15 m/s: two arcs out, a straight past the box, two arcs back, then it goes on to the same goal. It assumes a still box of about 20 × 20 cm and free space on the right.
+4. If the detour does not fit (too close, too near the next corner, car more than 8° off the line, or a new echo under 35 cm during the detour) it stops in `HOLD` and waits for `s`.
+
+States: `OBSTACLE` = 6 (not used), `AVOID` = 8. Check first that the sensor on A3/D9 is the one mounted at the front: `us` with a hand in front of it.
 
 ## Pins in use now
 
@@ -152,6 +164,7 @@ Set it to 0 in `config.h` to run without the IMU. There is no GPS and no ultraso
 | HC-12 radio RXD ← | PC12 | CN7-3 | UART5_TX, 9600, interrupt-driven 512 B buffer |
 | Servo signal | PB6 | D10 | TIM4_CH1, 50 Hz |
 | BNO055 SCL / SDA | PB8 / PB9 | D15 / D14 | I2C1, 100 kHz, address 0x28 |
+| Front ultrasonic Trig / Echo | PB0 / PC7 | A3 / D9 | GPIO / EXTI7, one shot every 60 ms |
 
 ## Test evidence
 
@@ -166,7 +179,7 @@ Set it to 0 in `config.h` to run without the IMU. There is no GPS and no ultraso
 | HC-12 telemetry back (2026-12-02) | Cross-compiled, 0 warnings. Budget: CSV line ~50 characters × 10/s ≈ 500 of the ~960 characters/s at 9600 baud. **Not tested on hardware** |
 | Real board | **Not done yet** |
 
-Run the PC test yourself (any gcc): `gcc -IInc test/sim.c Src/pid.c Src/odom.c Src/nav.c -lm -o sim && ./sim`
+Run the PC tests yourself (any gcc and Python 3): `python3 test/run_tests.py` (route, sensor driver and 12 obstacle scenarios).
 
 ## Testing on the robot
 

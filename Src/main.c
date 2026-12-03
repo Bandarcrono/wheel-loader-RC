@@ -38,6 +38,9 @@ int main(void)
     bno055_init();
 #endif
     odom_zero();
+#if USE_ULTRASONIC
+    ultra_init();
+#endif
     SysTick_Config((uint32_t)(F_CPU * TS));
     printf("# t_ms,state,x_m,y_m,heading_deg,refL,rpmL,refR,rpmR,uL,uR,steer_deg\r\n");
 
@@ -47,6 +50,9 @@ int main(void)
         tick = 0;
 
         /* 1. feedback */
+#if USE_ULTRASONIC
+        ultra_step();
+#endif
         int32_t dl = encoder_delta(LEFT), dr = encoder_delta(RIGHT);
         odom_update(dl, dr);
 
@@ -61,7 +67,8 @@ int main(void)
 
         /* 4. wheel control */
         for (int s = LEFT; s <= RIGHT; s++) {
-            if (state == IDLE)      { u[s] = 0; pid_reset(&pid[s]); }   /* safe state: coast, PID memory cleared */
+            if (state == IDLE || (state == AVOID && avoidance_power_off()))
+                                   { u[s] = 0; pid_reset(&pid[s]); }   /* coast during bypass braking/hold */
             else if (state == OPEN) u[s] = open_duty;
             else                    u[s] = pid_step(&pid[s], ref[s] - rpm[s]);
             motor_set(s, u[s]);

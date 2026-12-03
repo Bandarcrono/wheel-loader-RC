@@ -4,6 +4,7 @@
 
 /* ---------- Sensor switches: change 0 to 1 when the part is wired and its driver file exists ---------- */
 #define USE_BNO055      1   /* 1: heading from BNO055 (Src/bno055.c), 0: heading from encoders */
+#define USE_ULTRASONIC  1   /* 1: front HC-SR04 only, Trig A3/PB0 and Echo D9/PC7 */
 
 /* ---------- Timing ---------- */
 #define F_CPU        16000000UL   /* default HSI clock, no PLL */
@@ -56,6 +57,31 @@
 #define TURN_V       0.30f        /* speed while turning on an arc (turn, sharp goto) at reset [m/s], scales with "speed". Keep = CRUISE_V / 2 */
 #define DIST_TOL_M   0.02f        /* "arrived" tolerance */
 #define ANGLE_TOL    0.035f       /* "turned" tolerance [rad] = 2 deg */
+#define OBST_STOP_CM 70.0f        /* obstacle detected at this distance or closer [cm] */
+#define ULTRA_PERIOD_MS 60u      /* one front measurement every 60 ms */
+#define ULTRA_TIMEOUT_MS 30u     /* discard an incomplete echo after 30 ms */
+#define ULTRA_CONFIRM   2u       /* readings in a row at or under OBST_STOP_CM before the car reacts: one stray echo is ignored */
+
+/* Front-only, RIGHT-hand bypass of a small stationary box.
+ * These chassis/sensor envelope values are starting estimates: MEASURE them.
+ * All body distances below are relative to the rear-axle odometry origin. */
+#define AVOID_OBSTACLE_WIDTH_M 0.20f
+#define AVOID_OBSTACLE_DEPTH_M 0.20f
+#define AVOID_SENSOR_FORWARD_M WHEELBASE_M
+#define AVOID_BODY_FRONT_M 0.28f
+#define AVOID_BODY_REAR_M  0.10f
+#define AVOID_BODY_HALF_WIDTH_M 0.13f
+#define AVOID_CLEARANCE_M 0.06f
+#define AVOID_TRACK_ALLOWANCE_M 0.03f
+#define AVOID_OFFSET_M 0.55f       /* right of the original segment */
+#define AVOID_RADIUS_M 0.55f       /* must exceed wheelbase / tan(max steering) */
+#define AVOID_SPEED_MPS 0.15f
+#define AVOID_LOOKAHEAD_M 0.15f
+#define AVOID_EMERGENCY_CM 35.0f   /* during bypass: latch a stop, do not reverse */
+#define AVOID_MAX_CROSS_M 0.10f    /* no blind bypass when already far off the line */
+#define AVOID_MAX_HEADING_DEG 8.0f
+#define AVOID_BRAKE_TIMEOUT_MS 2000u
+#define AVOID_TIMEOUT_MS 60000u
 
 #define PI 3.14159265f
 #endif

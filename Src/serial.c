@@ -123,12 +123,15 @@ static void run(const char *l)
 #if USE_BNO055
     else if (!strcmp(cmd, "imu"))  bno055_print();
 #endif
+#if USE_ULTRASONIC
+    else if (!strcmp(cmd, "us"))   { ultra_print(); return; }
+#endif
     else if (!strcmp(cmd, "tel"))  { if (n > 1) tel_ms = a < 0 ? 0 : (uint32_t)a; }    /* radio telemetry every <ms>, 0 = off */
     else if (!strcmp(cmd, "s"))    { man_v = man_w = man_steer = 0; nav_stop(); }
     else if (!strcmp(cmd, "p"))    { if (n > 1) Kp = a; }    /* no number: only show the gains */
     else if (!strcmp(cmd, "i"))    { if (n > 1) Ki = a; }
     else if (!strcmp(cmd, "d"))    { if (n > 1) Kd = a; }
-    else printf("? f/b [%%], l/r [deg], c, go <m>, turn <deg>, goto <x> <y>, zero, auto, v <m/s>, w <deg/s>, u <duty>, speed <0-100>, look <m>, kt <gain>, trim <deg>, sv <us>, st <deg>, imu, tel <ms>, s, p/i/d <gain>\r\n");
+    else printf("? f/b [%%], l/r [deg], c, go <m>, turn <deg>, goto <x> <y>, zero, auto, v <m/s>, w <deg/s>, u <duty>, speed <0-100>, look <m>, kt <gain>, trim <deg>, sv <us>, st <deg>, imu, us, tel <ms>, s, p/i/d <gain>\r\n");
 
     printf("# state=%d speed=%.0f%% look=%.2f kt=%.2f Kp=%.3f Ki=%.3f Kd=%.4f tel=%lu trim=%.1f\r\n", state, cruise_v * 100 / MAX_V, lookahead, k_turn, Kp, Ki, Kd, tel_ms, odom_trim * 180 / PI);
 }
