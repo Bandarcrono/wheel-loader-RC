@@ -66,7 +66,7 @@ int main(void)
     for (int n = 0; state != IDLE && n < 100000; n++) {
         tick();
         if (fabsf(odom_x - 2) < 0.01f && odom_dist < 3) y_at_2 = odom_y;    /* first leg only: the loop passes x = 2 again */
-        if (odom_x > max_x) max_x = odom_x;
+        if (odom_y > -2 && odom_x > max_x) max_x = odom_x;    /* only around corner I: H can be further out than I */
     }
     printf("pushed:  y at x=2 m: %.3f, corner overshoot to x=%.2f, end x=%.2f y=%.2f\n", y_at_2, max_x, odom_x, odom_y);
     assert(fabsf(y_at_2) < 0.03f && fabsf(odom_x - 1.22f) < 0.05f && fabsf(odom_y - 1.19f) < 0.05f);
