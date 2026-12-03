@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include "robot.h"
 
-/* ---------- Route for "auto": Campanario loop, ~140 m, clockwise, A -> I -> H -> G -> C -> B -> A ----------
+/* ---------- Route for "auto": Campanario loop, ~140 m, clockwise, A -> I -> H -> G -> C -> B -> J ----------
+ * J is 1 m ahead of A (towards I): the last line is B -> J, so the car ends 1 m past the start mark.
  * 90 deg corner at I, G -> C is one straight line (decided by the team).
  * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
@@ -17,7 +18,7 @@ static const struct { float x, y; int stop; } route[] = {
     { 27.30f, -38.11f, 0 },     /* G */
     {  2.70f, -19.46f, 0 },     /* C: straight from G */
     {  0.00f, -13.51f, 0 },     /* B */
-    {  0.00f,   0.00f, 0 },     /* A: back at the start, stops here */
+    {  1.00f,   0.00f, 0 },     /* J: 1 m ahead of A, stops here */
 };
 #define ROUTE_LEN ((int)(sizeof route / sizeof route[0]))
 
@@ -50,7 +51,7 @@ void nav_manual(float v, float w){ step = -1; v_cmd = v; w_cmd = w; state = MANU
 /* RC drive: speed [m/s] and front wheel angle [rad, + = left], same wheel angle forward and backward
    (the inverse of the Ackermann line at the end of nav_step) */
 void nav_drive(float v, float steer) { float vs = fmaxf(fabsf(v), cruise_v * TURN_V / CRUISE_V); nav_manual(v, (v < 0 ? -1 : 1) * vs * tanf(steer) / WHEELBASE_M); }
-void nav_go(float metres)        { target = odom_dist + metres; hold_th = odom_th; state = GO; }
+void nav_go(float metres)        { target = odom_dist + metres; hold_th = odom_th - odom_trim; state = GO; }   /* nose a bit right, so the car goes straight */
 void nav_turn(float degrees)     { target = odom_th + degrees * PI / 180; state = TURN; }
 void nav_goto(float x, float y)  { seg_x = odom_x; seg_y = odom_y; goal_x = x; goal_y = y; state = GOTO; }
 
@@ -113,7 +114,7 @@ void nav_step(void)
         if (pass && t >= len) { step++; start_step(); break; }  /* aim point reached its end: take the next line at full speed */
         float ax = goal_x, ay = goal_y;                     /* near the end: aim at the goal itself */
         if (t < len) { ax = seg_x + lx * t / len; ay = seg_y + ly * t / len; }
-        float e = wrap(atan2f(ay - odom_y, ax - odom_x) - odom_th);           /* angle between our nose and the aim point */
+        float e = wrap(atan2f(ay - odom_y, ax - odom_x) - odom_th - odom_trim);           /* angle between our nose and the aim point */
         if (blocked()) { v_cmd = w_cmd = 0; resume = GOTO; state = OBSTACLE; break; }
         /* close and the point is now behind us: we passed it by less than a turning circle, so call it reached
            (a car would otherwise circle around it forever) */

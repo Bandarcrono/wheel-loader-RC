@@ -24,6 +24,7 @@ void  pid_reset(struct pid *p);
 extern float rpm[2];                           /* wheel speeds [rpm] */
 extern float odom_x, odom_y, odom_th;          /* position [m], heading [rad, + = turning left] */
 extern float odom_dist;                        /* distance travelled [m] */
+extern float odom_trim;                        /* real direction of travel = odom_th + odom_trim [rad], set by "trim" */
 void odom_update(int32_t dl, int32_t dr);
 void odom_zero(void);                          /* here and now = (0, 0), heading 0 */
 

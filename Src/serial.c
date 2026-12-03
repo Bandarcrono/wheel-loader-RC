@@ -116,6 +116,7 @@ static void run(const char *l)
     /* no number: only show the value (the status line below), like p/i/d */
     else if (!strcmp(cmd, "speed")) { if (n > 1) cruise_v = (a < 5 ? 5 : (a > 100 ? 100 : a)) * MAX_V / 100; }   /* go/goto speed [% of top speed] */
     else if (!strcmp(cmd, "look")) { if (n > 1) lookahead = a < 0.1f ? 0.1f : a; }     /* line following aim distance [m] */
+    else if (!strcmp(cmd, "trim")) { if (n > 1 && a >= -10 && a <= 10) odom_trim = a * PI / 180; }   /* drift to the left to cancel [deg] */
     else if (!strcmp(cmd, "kt"))   { if (n > 1 && a > 0) k_turn = a; }   /* steering gain; 0 or less would stop the car steering */
     else if (!strcmp(cmd, "sv"))   { nav_stop(); servo_us(a); }            /* test: raw pulse [us] */
     else if (!strcmp(cmd, "st"))   { nav_stop(); servo_steer(a * PI / 180); }   /* test: steering angle [deg] */
@@ -130,9 +131,9 @@ static void run(const char *l)
     else if (!strcmp(cmd, "p"))    { if (n > 1) Kp = a; }    /* no number: only show the gains */
     else if (!strcmp(cmd, "i"))    { if (n > 1) Ki = a; }
     else if (!strcmp(cmd, "d"))    { if (n > 1) Kd = a; }
-    else printf("? f/b [%%], l/r [deg], c, go <m>, turn <deg>, goto <x> <y>, zero, auto, v <m/s>, w <deg/s>, u <duty>, speed <0-100>, look <m>, kt <gain>, sv <us>, st <deg>, imu, us, tel <ms>, s, p/i/d <gain>\r\n");
+    else printf("? f/b [%%], l/r [deg], c, go <m>, turn <deg>, goto <x> <y>, zero, auto, v <m/s>, w <deg/s>, u <duty>, speed <0-100>, look <m>, kt <gain>, trim <deg>, sv <us>, st <deg>, imu, us, tel <ms>, s, p/i/d <gain>\r\n");
 
-    printf("# state=%d speed=%.0f%% look=%.2f kt=%.2f Kp=%.3f Ki=%.3f Kd=%.4f tel=%lu\r\n", state, cruise_v * 100 / MAX_V, lookahead, k_turn, Kp, Ki, Kd, tel_ms);
+    printf("# state=%d speed=%.0f%% look=%.2f kt=%.2f Kp=%.3f Ki=%.3f Kd=%.4f tel=%lu trim=%.1f\r\n", state, cruise_v * 100 / MAX_V, lookahead, k_turn, Kp, Ki, Kd, tel_ms, odom_trim * 180 / PI);
 }
 
 /* Commands: see the table in README.md. A move typed while stopped waits START_DELAY_S first. */

@@ -49,6 +49,7 @@ BNO055 ───┴─> odometry ──> state machine ──> (v, w) ┤
 | `auto` | drive the route points in order, 10 s stop at each waypoint | GOTO (7) / WAIT (5) |
 | `u 20` | open loop 20 % duty on both motors (bring-up test) | OPEN (1) |
 | `look 0.3` | line following: aim 0.3 m ahead on the line (min 0.1, reset value `LOOKAHEAD_M`) | – |
+| `trim 2` | the car drifts 2° to the left of where it thinks it goes: turn the whole map 2° to the right to cancel it (`trim -2` if it drifts right, range ±10, reset value `HEADING_TRIM_DEG`). `trim` alone shows it. Used by `go`, `goto` and `auto` | – |
 | `kt 3` | steering gain: turn rate = kt × angle to the aim point (also used by `go` and `turn`, reset value `K_TURN`). Must be above 0. `kt` alone only shows it; same for `look`, `speed` and `tel` | – |
 | `sv 1500` | test: servo pulse in µs (clamped to `SERVO_MIN_US`..`SERVO_MAX_US`), motors stop | IDLE (0) |
 | `st 20` | test: steer the front wheels 20° left (`st -20` = right), motors stop | IDLE (0) |
@@ -99,7 +100,7 @@ A car can't turn sharper than its turning circle (about 0.55 m radius with 20° 
 
 **Coordinates** – (0, 0) is where you sent `zero`. **x** is the way the robot pointed at that moment, **y** is to its left. Always start a run from the same mark, pointing the same way.
 
-**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 140 m, clockwise, A → I → H → G → C → B → A (90° corner at I, G → C is one straight line), no stops on the way. Start at A pointing at I: **the first leg is 38.5 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from the start. For a short test on the floor use `goto`, or write a small table like this one:
+**The route** is a table of points at the top of `nav.c`. It now holds the **Campanario loop**: about 140 m, clockwise, A → I → H → G → C → B → J (90° corner at I, G → C is one straight line; J is 1 m ahead of A towards I, so the last line is B → J and the car ends 1 m past the start mark), no stops on the way. Start at A pointing at I: **the first leg is 38.5 m straight**. The distances are estimates from a screenshot, so measure the real corners and correct them. The PC test drives the loop in about 8 minutes at the reset speed and ends 2 cm from J. For a short test on the floor use `goto`, or write a small table like this one:
 ```c
 //  x   y  stop  stop = 1: waypoint (10 s stop).  stop = 0: just a corner to pass
 { 2, 0, 1 },

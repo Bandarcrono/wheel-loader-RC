@@ -51,6 +51,8 @@
 #define TURN_W       1.0f         /* max turn rate [rad/s] */
 #define K_DIST       2.0f         /* slow down near the target: v = K_DIST * remaining */
 #define K_TURN       3.0f         /* turn rate = K_TURN * heading error, at reset; change live with "kt" */
+#define HEADING_TRIM_DEG 2.0f    /* the car drifts this many degrees to the LEFT of where it thinks it goes: the whole map is turned
+                                    this much to the right to cancel it. Negative = drifts right. Change live with "trim" */
 #define LOOKAHEAD_M  0.30f        /* goto/auto aim this far ahead on the line [m]: bigger = smoother, smaller = tighter. "look" */
 #define TURN_V       0.15f        /* speed while turning on an arc (turn, sharp goto) at reset [m/s], scales with "speed" */
 #define DIST_TOL_M   0.02f        /* "arrived" tolerance */
