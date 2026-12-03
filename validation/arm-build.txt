@@ -1,0 +1,5 @@
+arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009
+   text	   data	    bss	    dec	    hex	filename
+  78600	   1756	   4732	  85088	  14c60	/tmp/wheel-loader-70cm-build/control-implementation.elf
+
+Debug firmware build completed with no warnings reported. No hardware was flashed.

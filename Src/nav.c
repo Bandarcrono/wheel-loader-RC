@@ -3,15 +3,23 @@
 #include <stdio.h>
 #include "robot.h"
 
-/* ---------- Route for "auto": 4 m forward, 90 deg right, 4 m forward ----------
+/* ---------- Route for "auto": Campanario loop, ~140 m, clockwise, A -> I -> H -> G -> C -> B -> J ----------
+ * The last line is B -> J. J was 1 m ahead of A (towards I); the line was then made 1.2 m longer in the same direction,
+ * so the car ends 1.09 m ahead of the start mark and 1.20 m to its left.
+ * 90 deg corner at I, G -> C is one straight line (decided by the team). No drift angles in the table or in "trim".
+ * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
- * (so right turns are negative y). stop = 1: waypoint, stop 10 s there. lat/lon are only used when USE_GPS = 1.
+ * (so right turns are negative y). stop = 1: waypoint, stop 10 s there.
  * Car steering can't turn sharply: give each waypoint a straight approach of at least ~1 m
  * (add a corner point before it if needed), or the car may pass it by up to its turning radius. */
 #define WAYPOINT_WAIT_S 10
-static const struct { float x, y; int stop; float lat, lon; } route[] = {
-    { 4,  0, 0, 0, 0 },     /* 4 m straight ahead */
-    { 4, -4, 0, 0, 0 },     /* turn right, 4 m more */
+static const struct { float x, y; int stop; } route[] = {
+    { 38.50f,   0.00f, 0 },     /* I: 38.5 m from A (was 40, shortened 1.5 m by the team) */
+    { 38.50f, -39.73f, 0 },     /* H: square corner at I */
+    { 27.30f, -38.11f, 0 },     /* G */
+    {  2.70f, -19.46f, 0 },     /* C: straight from G */
+    {  0.00f, -13.51f, 0 },     /* B */
+    {  1.09f,   1.20f, 0 },     /* J: line from B through (1, 0), 1.2 m longer. Stops here */
 };
 #define ROUTE_LEN ((int)(sizeof route / sizeof route[0]))
 
@@ -27,7 +35,7 @@ static float goal_x, goal_y;/* GOTO: point to reach */
 static float seg_x, seg_y;  /* GOTO: start of the line we follow to the goal */
 static uint32_t wait_ticks;
 static int step = -1;       /* current route point, -1 = not in auto */
-static enum state resume;   /* state to return to after OBSTACLE */
+static float go_sx, go_sy, go_gx, go_gy; /* endpoint retained if a forward GO must detour */
 
 static float wrap(float a)  /* angle to -PI..PI */
 {
@@ -38,13 +46,21 @@ static float wrap(float a)  /* angle to -PI..PI */
 
 static float clampf(float x, float lim) { return x > lim ? lim : (x < -lim ? -lim : x); }
 
-void nav_stop(void)              { state = IDLE; step = -1; v_cmd = w_cmd = 0; }
+void nav_stop(void)              { avoidance_cancel(); state = IDLE; step = -1; v_cmd = w_cmd = 0; }
 void nav_open(float duty)        { nav_stop(); open_duty = clampf(duty, U_MAX); state = OPEN; }
-void nav_manual(float v, float w){ step = -1; v_cmd = v; w_cmd = w; state = MANUAL; }
+void nav_manual(float v, float w){ avoidance_cancel(); step = -1; v_cmd = v; w_cmd = w; state = MANUAL; }
 /* RC drive: speed [m/s] and front wheel angle [rad, + = left], same wheel angle forward and backward
    (the inverse of the Ackermann line at the end of nav_step) */
 void nav_drive(float v, float steer) { float vs = fmaxf(fabsf(v), cruise_v * TURN_V / CRUISE_V); nav_manual(v, (v < 0 ? -1 : 1) * vs * tanf(steer) / WHEELBASE_M); }
-void nav_go(float metres)        { target = odom_dist + metres; hold_th = odom_th; state = GO; }
+void nav_go(float metres)
+{
+    target = odom_dist + metres;
+    hold_th = odom_th - odom_trim;
+    go_sx = odom_x; go_sy = odom_y;
+    go_gx = odom_x + metres * cosf(odom_th);
+    go_gy = odom_y + metres * sinf(odom_th);
+    state = GO;
+}
 void nav_turn(float degrees)     { target = odom_th + degrees * PI / 180; state = TURN; }
 void nav_goto(float x, float y)  { seg_x = odom_x; seg_y = odom_y; goal_x = x; goal_y = y; state = GOTO; }
 
@@ -68,9 +84,6 @@ static void done(void)
     if (step < 0) { nav_stop(); return; }
     if (state == GOTO && route[step].stop) {
         printf("# waypoint %d x=%.2f y=%.2f\r\n", step, odom_x, odom_y);
-#if USE_GPS
-        gps_checkpoint(route[step].lat, route[step].lon);   /* GPS is only used here */
-#endif
         wait_ticks = (uint32_t)(WAYPOINT_WAIT_S / TS);
         state = WAIT;
         return;
@@ -79,15 +92,27 @@ static void done(void)
     start_step();
 }
 
-static int blocked(void) { return ultra_cm(US_FRONT) < OBST_STOP_CM; }
+static int blocked(void) { float cm = ultra_cm(US_FRONT); return cm > 0 && cm <= OBST_STOP_CM; }
+
+static void begin_bypass(void)
+{
+    v_cmd = w_cmd = 0;
+    avoidance_begin(seg_x, seg_y, goal_x, goal_y);
+    state = AVOID;
+}
 
 void nav_step(void)
 {
     switch (state) {
     case GO: {
         float rem = target - odom_dist;
-        if (rem > 0 && blocked()) { v_cmd = w_cmd = 0; resume = GO; state = OBSTACLE; break; }
         if (fabsf(rem) < DIST_TOL_M) { done(); break; }
+        if (rem > 0 && blocked()) {
+            /* Preserve the geographic destination, not total wheel distance:
+             * metres spent going around a box must not shorten the original GO. */
+            seg_x = go_sx; seg_y = go_sy; goal_x = go_gx; goal_y = go_gy;
+            begin_bypass(); break;
+        }
         v_cmd = clampf(K_DIST * rem, cruise_v);             /* slows down near the target */
         w_cmd = clampf(k_turn * wrap(hold_th - odom_th), TURN_W);   /* keeps the line straight */
         break;
@@ -100,6 +125,7 @@ void nav_step(void)
         break;
     }
     case GOTO: {
+        if (blocked()) { begin_bypass(); break; }
         float dx = goal_x - odom_x, dy = goal_y - odom_y;
         float dist = sqrtf(dx * dx + dy * dy);
         /* line following (pure pursuit): aim at the point `lookahead` metres further along the line from seg to goal,
@@ -110,8 +136,7 @@ void nav_step(void)
         if (pass && t >= len) { step++; start_step(); break; }  /* aim point reached its end: take the next line at full speed */
         float ax = goal_x, ay = goal_y;                     /* near the end: aim at the goal itself */
         if (t < len) { ax = seg_x + lx * t / len; ay = seg_y + ly * t / len; }
-        float e = wrap(atan2f(ay - odom_y, ax - odom_x) - odom_th);           /* angle between our nose and the aim point */
-        if (blocked()) { v_cmd = w_cmd = 0; resume = GOTO; state = OBSTACLE; break; }
+        float e = wrap(atan2f(ay - odom_y, ax - odom_x) - odom_th - odom_trim);           /* angle between our nose and the aim point */
         /* close and the point is now behind us: we passed it by less than a turning circle, so call it reached
            (a car would otherwise circle around it forever) */
         if (dist < DIST_TOL_M || (dist < 0.3f && fabsf(e) > PI / 2)) { done(); break; }
@@ -122,9 +147,15 @@ void nav_step(void)
     case WAIT:
         if (--wait_ticks == 0) done();
         break;
-    case OBSTACLE:
-        /* shortcut: only waits for the obstacle to leave, add the go-around when the 3 ultrasonics are mounted */
-        if (!blocked()) state = resume;
+    case AVOID:
+        if (avoidance_step()) {
+            /* seg/goal and auto step were frozen throughout the bypass. */
+            state = GOTO;
+            v_cmd = w_cmd = 0;
+        }
+        break;
+    case OBSTACLE:                              /* reserved legacy telemetry state */
+        v_cmd = w_cmd = 0;
         break;
     default:                                                /* IDLE, OPEN, MANUAL: commands stay as set */
         break;
@@ -134,7 +165,8 @@ void nav_step(void)
        Below turn speed steer as if at turn speed: else the angle blows up as v -> 0 and the wheels twitch when a go stops.
        w_drive = what the car really turns, used for the rear wheel speeds. */
     float lim = MAX_STEER_DEG * PI / 180;
-    float vs = fmaxf(fabsf(v_cmd), cruise_v * TURN_V / CRUISE_V);
+    float vs = state == AVOID ? fmaxf(fabsf(v_cmd), 0.01f)
+                              : fmaxf(fabsf(v_cmd), cruise_v * TURN_V / CRUISE_V);
     steer_cmd = clampf(atanf(WHEELBASE_M * w_cmd / vs), lim) * (v_cmd < 0 ? -1 : 1);
     w_drive = v_cmd * tanf(steer_cmd) / WHEELBASE_M;
 }

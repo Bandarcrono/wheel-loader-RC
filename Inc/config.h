@@ -4,8 +4,7 @@
 
 /* ---------- Sensor switches: change 0 to 1 when the part is wired and its driver file exists ---------- */
 #define USE_BNO055      1   /* 1: heading from BNO055 (Src/bno055.c), 0: heading from encoders */
-#define USE_GPS         0   /* 1: GPS check at each waypoint (needs Src/gps.c, NEO-6M on USART3) */
-#define USE_ULTRASONIC  1   /* 1: 3x HC-SR04 (Src/ultrasonic.c): "us" command + go/goto stop if front < OBST_STOP_CM, 0: path always clear */
+#define USE_ULTRASONIC  1   /* 1: front HC-SR04 only, Trig A3/PB0 and Echo D9/PC7 */
 
 /* ---------- Timing ---------- */
 #define F_CPU        16000000UL   /* default HSI clock, no PLL */
@@ -29,7 +28,7 @@
 /* ---------- Steering servo MG996R on D10 (PB6, TIM4_CH1, 50 Hz): find the limits with "sv" ----------
  * The servo's small gear turns the big toothed sector, which turns the WHOLE front axle around its centre.
  * So the axle turns less than the servo (gear reduction) and the other way round (gear pair). */
-#define SERVO_CENTER_US  1650     /* pulse with the front axle straight [us], 1650 by test (was 1700) */
+#define SERVO_CENTER_US  1675     /* pulse with the front axle straight [us]. 1650 by eye; go 7 logs needed a steady 1.3 deg correction = 25 us */
 #define SERVO_MIN_US     1375     /* RIGHT limit: 20 deg right at 1375, by test */
 #define SERVO_MAX_US     2050     /* LEFT limit: 20 deg left at 2050, by test */
 /* the limits are where the axle is at MAX_STEER_DEG, so the scale per side follows from them (the gears are not symmetric) */
@@ -41,23 +40,47 @@
 #define IMU_SIGN         -1       /* BNO heading grows clockwise; we use + = left. Flip if heading_deg turns the wrong way */
 
 /* ---------- Wheel speed PID (PROVISIONAL gains, change live with p/i/d commands) ---------- */
-#define KP_INIT      5.0f
-#define KI_INIT      2.0f         /* navigation needs I so the wheels really reach the asked speed */
-#define KD_INIT      0.0f
+#define KP_INIT      8.0f
+#define KI_INIT      7.0f         /* navigation needs I so the wheels really reach the asked speed */
+#define KD_INIT      0.2f
 #define U_MAX        100.0f       /* output limit [% duty] */
 
 /* ---------- Navigation (PROVISIONAL) ---------- */
-#define CRUISE_V     0.30f        /* forward speed in go/goto/auto at reset [m/s], change live with "speed <0-100>" */
+#define CRUISE_V     0.60f        /* forward speed in go/goto/auto at reset [m/s] = speed 100 (= MAX_V), change live with "speed <0-100>" */
 #define MAX_V        0.60f        /* "speed 100" = this [m/s] (motors top out ~0.6 m/s with no load, with gear 43) */
 #define TURN_W       1.0f         /* max turn rate [rad/s] */
 #define K_DIST       2.0f         /* slow down near the target: v = K_DIST * remaining */
 #define K_TURN       3.0f         /* turn rate = K_TURN * heading error, at reset; change live with "kt" */
+#define HEADING_TRIM_DEG 0.0f    /* the car drifts this many degrees to the LEFT of where it thinks it goes: the whole map is turned
+                                    this much to the right to cancel it. Negative = drifts right. Change live with "trim" */
 #define LOOKAHEAD_M  0.30f        /* goto/auto aim this far ahead on the line [m]: bigger = smoother, smaller = tighter. "look" */
-#define TURN_V       0.15f        /* speed while turning on an arc (turn, sharp goto) at reset [m/s], scales with "speed" */
+#define TURN_V       0.30f        /* speed while turning on an arc (turn, sharp goto) at reset [m/s], scales with "speed". Keep = CRUISE_V / 2 */
 #define DIST_TOL_M   0.02f        /* "arrived" tolerance */
 #define ANGLE_TOL    0.035f       /* "turned" tolerance [rad] = 2 deg */
-#define OBST_STOP_CM 30.0f        /* stop if front ultrasonic reads less than this */
-#define GPS_RADIUS_M 5.0f         /* waypoint area: GPS only corrects if we are outside it */
+#define OBST_STOP_CM 70.0f        /* obstacle detected at this distance or closer [cm] */
+#define ULTRA_PERIOD_MS 60u      /* one front measurement every 60 ms */
+#define ULTRA_TIMEOUT_MS 30u     /* discard an incomplete echo after 30 ms */
+
+/* Front-only, RIGHT-hand bypass of a small stationary box.
+ * These chassis/sensor envelope values are starting estimates: MEASURE them.
+ * All body distances below are relative to the rear-axle odometry origin. */
+#define AVOID_OBSTACLE_WIDTH_M 0.20f
+#define AVOID_OBSTACLE_DEPTH_M 0.20f
+#define AVOID_SENSOR_FORWARD_M WHEELBASE_M
+#define AVOID_BODY_FRONT_M 0.28f
+#define AVOID_BODY_REAR_M  0.10f
+#define AVOID_BODY_HALF_WIDTH_M 0.13f
+#define AVOID_CLEARANCE_M 0.06f
+#define AVOID_TRACK_ALLOWANCE_M 0.03f
+#define AVOID_OFFSET_M 0.55f       /* right of the original segment */
+#define AVOID_RADIUS_M 0.55f       /* must exceed wheelbase / tan(max steering) */
+#define AVOID_SPEED_MPS 0.15f
+#define AVOID_LOOKAHEAD_M 0.15f
+#define AVOID_EMERGENCY_CM 35.0f   /* during bypass: latch a stop, do not reverse */
+#define AVOID_MAX_CROSS_M 0.10f    /* no blind bypass when already far off the line */
+#define AVOID_MAX_HEADING_DEG 8.0f
+#define AVOID_BRAKE_TIMEOUT_MS 2000u
+#define AVOID_TIMEOUT_MS 60000u
 
 #define PI 3.14159265f
 #endif

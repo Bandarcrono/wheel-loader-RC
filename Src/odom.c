@@ -4,6 +4,7 @@
 
 float rpm[2];
 float odom_x, odom_y, odom_th, odom_dist;
+float odom_trim = HEADING_TRIM_DEG * PI / 180;
 #if USE_BNO055
 static float last_h;                            /* last IMU reading */
 #endif
@@ -26,8 +27,8 @@ void odom_update(int32_t dl, int32_t dr)
 #endif
     odom_th += (mr - ml) / TRACK_WIDTH_M;       /* heading from the rear wheel difference */
     odom_dist += d;
-    odom_x += d * cosf(odom_th);
-    odom_y += d * sinf(odom_th);
+    odom_x += d * cosf(odom_th + odom_trim);    /* the car really moves odom_trim to the left of its nose */
+    odom_y += d * sinf(odom_th + odom_trim);
 }
 
 void odom_zero(void)

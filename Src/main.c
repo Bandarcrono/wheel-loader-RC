@@ -38,9 +38,6 @@ int main(void)
     bno055_init();
 #endif
     odom_zero();
-#if USE_GPS
-    gps_init();
-#endif
 #if USE_ULTRASONIC
     ultra_init();
 #endif
@@ -70,7 +67,8 @@ int main(void)
 
         /* 4. wheel control */
         for (int s = LEFT; s <= RIGHT; s++) {
-            if (state == IDLE)      { u[s] = 0; pid_reset(&pid[s]); }   /* safe state: coast, PID memory cleared */
+            if (state == IDLE || (state == AVOID && avoidance_power_off()))
+                                   { u[s] = 0; pid_reset(&pid[s]); }   /* coast during bypass braking/hold */
             else if (state == OPEN) u[s] = open_duty;
             else                    u[s] = pid_step(&pid[s], ref[s] - rpm[s]);
             motor_set(s, u[s]);

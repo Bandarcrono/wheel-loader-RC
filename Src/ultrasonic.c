@@ -1,30 +1,35 @@
-/* 3x HC-SR04, no resistors (Echo pins are 5 V-tolerant, no pull-up).
-   FRONT Trig PB10 (D6) / Echo PB4 (D5)   LEFT Trig PB5 (D4) / Echo PB3 (D3)   RIGHT Trig PB0 (A3) / Echo PC7 (D9)
-   Every 60 ms one sensor is fired (round robin, so they never hear each other). The echo pulse is timed with
-   EXTI interrupts on both edges and the CPU cycle counter, so nothing waits. ultra_cm() gives the last reading. */
+/* One FRONT HC-SR04: Trig A3/PB0, Echo D9/PC7.
+ * A new pulse every 60 ms; both Echo edges are captured by EXTI7.
+ * 999 means no usable echo (including a missing sensor), NOT proven clearance.
+ * Left/right are intentionally inactive; their legacy API values remain 999.
+ */
 #include <stdio.h>
 #include "stm32f446xx.h"
 #include "robot.h"
 
-#define NO_ECHO 999.0f                          /* nothing seen (or sensor missing) */
+#define NO_ECHO 999.0f
+#define ECHO_MASK (1u << 7)
 
-static float    dist[3] = { NO_ECHO, NO_ECHO, NO_ECHO };
-static volatile uint32_t rise[3];
-static volatile uint8_t  done[3];
+static volatile float front_cm = NO_ECHO;
+static volatile uint32_t rise_cycle;
+static volatile uint8_t pending, rising_seen;
+static uint32_t shot_ms, last_trigger_ms;
 
-static void edge(int s, GPIO_TypeDef *g, int pin)
+void EXTI9_5_IRQHandler(void)
 {
-    EXTI->PR = 1u << pin;
-    uint32_t now = DWT->CYCCNT;
-    if (g->IDR & (1u << pin)) rise[s] = now;    /* echo starts */
-    else {                                      /* echo ends: 58 us per cm */
-        dist[s] = (float)(now - rise[s]) / (F_CPU / 1000000) / 58.0f;
-        done[s] = 1;
+    if (!(EXTI->PR & ECHO_MASK)) return;
+    EXTI->PR = ECHO_MASK;
+    if (!pending) return;
+    if (GPIOC->IDR & ECHO_MASK) {
+        rise_cycle = DWT->CYCCNT;
+        rising_seen = 1;
+    } else if (rising_seen) {
+        uint32_t cycles = DWT->CYCCNT - rise_cycle;
+        float cm = (float)cycles / (F_CPU / 1000000u) / 58.0f;
+        front_cm = cm > 0 && cm <= 400.0f ? cm : NO_ECHO;
+        pending = rising_seen = 0;
     }
 }
-void EXTI4_IRQHandler(void)   { edge(US_FRONT, GPIOB, 4); }
-void EXTI3_IRQHandler(void)   { edge(US_LEFT,  GPIOB, 3); }
-void EXTI9_5_IRQHandler(void) { edge(US_RIGHT, GPIOC, 7); }
 
 void ultra_init(void)
 {
@@ -33,40 +38,54 @@ void ultra_init(void)
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
-    /* Trig outputs PB10, PB5, PB0. PB3/PB4 start as JTAG pins: make them plain inputs, no pull-up */
-    GPIOB->MODER &= ~((3u << 20) | (3u << 10) | (3u << 0) | (3u << 6) | (3u << 8));
-    GPIOB->MODER |=   (1u << 20) | (1u << 10) | (1u << 0);
-    GPIOB->PUPDR &= ~((3u << 6) | (3u << 8));
-    GPIOC->MODER &= ~(3u << 14);                /* PC7 input */
+    GPIOB->BSRR = 1u << 16;                     /* Trig PB0 initially low */
+    GPIOB->MODER = (GPIOB->MODER & ~3u) | 1u;   /* PB0 output */
+    GPIOB->OTYPER &= ~1u;
+    GPIOB->PUPDR &= ~3u;
+    GPIOC->MODER &= ~(3u << 14);               /* PC7 input, no pull resistor */
     GPIOC->PUPDR &= ~(3u << 14);
 
-    /* EXTI: line 3 = PB3, line 4 = PB4, line 7 = PC7, both edges */
-    SYSCFG->EXTICR[0] = (SYSCFG->EXTICR[0] & ~(0xFu << 12)) | (1u << 12);   /* PB */
-    SYSCFG->EXTICR[1] = (SYSCFG->EXTICR[1] & ~((0xFu << 0) | (0xFu << 12))) | (1u << 0) | (2u << 12);   /* PB4, PC7 */
-    uint32_t m = (1u << 3) | (1u << 4) | (1u << 7);
-    EXTI->RTSR |= m; EXTI->FTSR |= m; EXTI->PR = m; EXTI->IMR |= m;
-    NVIC_EnableIRQ(EXTI3_IRQn); NVIC_EnableIRQ(EXTI4_IRQn); NVIC_EnableIRQ(EXTI9_5_IRQn);
+    SYSCFG->EXTICR[1] = (SYSCFG->EXTICR[1] & ~(0xFu << 12)) | (2u << 12);
+    EXTI->RTSR |= ECHO_MASK;
+    EXTI->FTSR |= ECHO_MASK;
+    EXTI->PR = ECHO_MASK;
+    EXTI->IMR |= ECHO_MASK;
+    NVIC_EnableIRQ(EXTI9_5_IRQn);
+
+    front_cm = NO_ECHO;
+    pending = rising_seen = 0;
+    last_trigger_ms = ms - ULTRA_PERIOD_MS;     /* first control tick triggers */
 }
 
-/* call every TS (10 ms) */
 void ultra_step(void)
 {
-    static const uint8_t trig[3] = { 10, 5, 0 };   /* PB10, PB5, PB0 */
-    static int s = 0, t = 0;
-    if (++t < 6) return;                        /* 60 ms per sensor */
-    t = 0;
-    if (!done[s]) dist[s] = NO_ECHO;            /* last shot got no echo */
-    s = (s + 1) % 3;
-    done[s] = 0;
-    GPIOB->BSRR = 1u << trig[s];                /* 10 us pulse */
-    uint32_t t0 = DWT->CYCCNT;
-    while (DWT->CYCCNT - t0 < 10 * (F_CPU / 1000000)) {}
-    GPIOB->BSRR = 1u << (trig[s] + 16);
+    uint32_t now = ms;
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    if (pending && (uint32_t)(now - shot_ms) >= ULTRA_TIMEOUT_MS) {
+        pending = rising_seen = 0;
+        front_cm = NO_ECHO;
+    }
+    __set_PRIMASK(mask);
+    if ((uint32_t)(now - last_trigger_ms) < ULTRA_PERIOD_MS) return;
+
+    last_trigger_ms = shot_ms = now;
+    mask = __get_PRIMASK();
+    __disable_irq();
+    EXTI->PR = ECHO_MASK;
+    rising_seen = 0;
+    pending = 1;
+    __set_PRIMASK(mask);
+
+    GPIOB->BSRR = 1u;
+    uint32_t start = DWT->CYCCNT;
+    while ((uint32_t)(DWT->CYCCNT - start) < 10u * (F_CPU / 1000000u)) {}
+    GPIOB->BSRR = 1u << 16;
 }
 
-float ultra_cm(int which) { return dist[which]; }
+float ultra_cm(int which) { return which == US_FRONT ? front_cm : NO_ECHO; }
 
 void ultra_print(void)
 {
-    printf("# us front=%.0f left=%.0f right=%.0f cm (999 = no echo)\r\n", dist[US_FRONT], dist[US_LEFT], dist[US_RIGHT]);
+    printf("# us front=%.1f cm (Trig=A3 Echo=D9; 999=no usable echo; sides disabled)\r\n", front_cm);
 }
