@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carro RC: ruta automática con corrección de rumbo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  label { display: block; margin: .6rem 0; }
+  button { font-size: 1rem; padding: .5rem 1.2rem; margin: .3rem .3rem .3rem 0; }
+  #stop { background: #a32d2d; color: #fff; border: none; border-radius: 6px; }
+  #trim { font-size: 2rem; font-weight: 600; }
+  .key { display: inline-block; border: 1px solid #888; border-radius: 6px; width: 3rem; text-align: center; padding: .6rem 0; font-weight: 600; }
+  .key.on { background: #1d9e75; color: #fff; }
+  #log { background: #f3f3f3; padding: .6rem; font: 13px ui-monospace, monospace; white-space: pre-wrap; min-height: 6rem; }
+  .warn { color: #a32d2d; }
+</style>
+</head>
+<body>
+<h1>Ruta automática con corrección de rumbo</h1>
+<ol>
+  <li>Elige el puerto y pulsa <b>Conectar</b> (Chrome o Edge).</li>
+  <li>Pon el carro en la salida A apuntando hacia I y pulsa <b>Iniciar ruta</b>. Arranca a los 2 s.</li>
+  <li>Mientras recorre la ruta: <b>A</b> corrige 1° a la izquierda, <b>D</b> corrige 1° a la derecha, por cada pulsación.
+      La corrección se queda puesta para el resto de la vuelta. <b>C</b> la vuelve a 0.</li>
+  <li><b>Espacio</b> o el botón rojo detienen el carro.</li>
+</ol>
+
+<label>Puerto
+  <select id="baud">
+    <option value="9600">Radio HC-12 (9600)</option>
+    <option value="115200">USB del ST-LINK (115200)</option>
+  </select>
+</label>
+<button id="connect">Conectar</button>
+<span id="status" role="status" aria-live="polite">Sin conectar</span>
+<div>
+  <button id="auto" disabled>Iniciar ruta (auto)</button>
+  <button id="stop" disabled>Detener (espacio)</button>
+</div>
+
+<p>Corrección de rumbo: <span id="trim" aria-live="polite">0°</span>
+   <span id="ok"></span><br>
+   <span class="key" id="ka">A</span> izquierda &nbsp; <span class="key" id="kd">D</span> derecha &nbsp; (máximo 10° a cada lado)</p>
+<p>Enviado: <code id="sent">-</code></p>
+<p>Respuestas del carro:</p>
+<div id="log"></div>
+
+<script>
+/* Uses the car's existing commands (Src/serial.c): "auto" starts the route, "s" stops,
+   "trim <deg>" turns the route that many degrees to the right from here on (+ = right, range -10..10).
+   The car answers every trim with a status line that ends in "trim=<deg>". */
+const MAX_TRIM = 10;
+let trim = 0, confirmed = null, writer = null, startedAt = 0, syncing = false;
+const $ = id => document.getElementById(id);
+
+/* D = correct to the right = +1, A = to the left = -1 */
+function nextTrim(t, key) { return Math.max(-MAX_TRIM, Math.min(MAX_TRIM, key === 'd' ? t + 1 : key === 'a' ? t - 1 : 0)); }
+function label(t) { return t > 0 ? t + '° a la derecha' : t < 0 ? (-t) + '° a la izquierda' : '0°'; }
+
+async function send(line) {
+  $('sent').textContent = line;
+  if (!writer) return;
+  try { await writer.write(new TextEncoder().encode(line + '\n')); }
+  catch (e) { $('status').textContent = 'Error al enviar: ' + e.message; }
+}
+
+function show() {
+  $('trim').textContent = label(trim);
+  $('ok').textContent = confirmed === trim ? '(confirmado por el carro)' : '(esperando al carro…)';
+}
+
+function setTrim(t) {
+  trim = t; show();
+  send('trim ' + t);
+  setTimeout(() => { if (confirmed !== trim) send('trim ' + trim); }, 400);   /* the radio can drop a line: send once more */
+}
+
+function stop() { send('s'); setTimeout(() => send('s'), 150); }
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  const c = e.key.toLowerCase();
+  if (e.key === ' ') { e.preventDefault(); stop(); return; }
+  if (c !== 'a' && c !== 'd' && c !== 'c') return;
+  e.preventDefault();
+  if (e.repeat) return;                                  /* one degree per press */
+  if (Date.now() - startedAt < 2500) { $('status').textContent = 'Espera a que arranque: un comando durante la cuenta de 2 s cancela la ruta.'; return; }
+  if (c !== 'c') $('k' + c).classList.add('on');
+  setTrim(nextTrim(trim, c));
+});
+document.addEventListener('keyup', e => { const c = e.key.toLowerCase(); if (c === 'a' || c === 'd') $('k' + c).classList.remove('on'); });
+
+$('auto').addEventListener('click', () => { startedAt = Date.now(); send('auto'); $('auto').blur(); });
+$('stop').addEventListener('click', () => { stop(); $('stop').blur(); });
+
+async function readLoop(port) {
+  const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '', lines = [];
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    const parts = buf.split('\n'); buf = parts.pop();
+    for (const p of parts.map(s => s.trim()).filter(Boolean)) {
+      const m = p.match(/trim=(-?\d+(\.\d+)?)/);
+      if (m) { confirmed = Math.round(Number(m[1])); if (syncing) { trim = confirmed; syncing = false; } show(); }
+      lines.push(p);
+    }
+    lines = lines.slice(-8);
+    $('log').textContent = lines.join('\n');
+  }
+}
+
+$('connect').addEventListener('click', async () => {
+  if (!('serial' in navigator)) { $('status').innerHTML = '<span class="warn">Este navegador no tiene Web Serial: usa Chrome o Edge.</span>'; return; }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: Number($('baud').value) });
+    writer = port.writable.getWriter();
+    $('status').textContent = 'Conectado.';
+    for (const id of ['connect', 'auto', 'stop']) $(id).disabled = id === 'connect';
+    $('connect').blur();
+    syncing = true; send('trim');                        /* start from the car's current value */
+    readLoop(port).catch(e => { $('status').textContent = 'Conexión perdida: ' + e.message; writer = null; $('connect').disabled = false; });
+  } catch (e) { $('status').textContent = 'No se pudo conectar: ' + e.message; }
+});
+show();
+</script>
+</body>
+</html>
