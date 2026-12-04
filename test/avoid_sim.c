@@ -145,7 +145,7 @@ int main(int argc, char **argv)
     else {
         assert(state == IDLE && return_seen);
         assert(min_y < -.45f);
-        if (!strcmp(mode, "auto")) assert(hypotf(x - 0.26f, y - 1.50f) < .06f);   /* the route ends at J */
+        if (!strcmp(mode, "auto")) assert(hypotf(x, y - 0.75f) < .06f);   /* the route ends at J */
         else assert(hypotf(x - 6, y) < .05f);
     }
     puts("PASS");
