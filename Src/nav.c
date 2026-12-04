@@ -6,7 +6,7 @@
 /* ---------- Route for "auto": Campanario loop, ~140 m, clockwise, A -> I -> H -> G -> C -> B -> J ----------
  * I -> H is 37.73 m and leaves I 1 deg to the left of a square corner (89 deg right turn). G -> C is one straight line.
  * The last line is B -> J: 14.26 m long, on the line B -> A (no angle). J is 0.75 m past A.
- * 10 s stop at I, H and G (stop = 1).
+ * 10 s stop at I, H and B (stop = 1).
  * All of this was decided by the team on the circuit.
  * Start at A pointing at I. Distances are ESTIMATES from a screenshot: measure the real corners and correct them.
  * Points in metres. (0,0) = where the car is when auto starts, x = the way the robot pointed, y = to its left
@@ -17,9 +17,9 @@
 static const struct { float x, y; int stop; } route[] = {
     { 38.50f,   0.00f, 1 },     /* I: 38.5 m from A (was 40, shortened 1.5 m by the team). 10 s stop */
     { 39.16f, -37.72f, 1 },     /* H: 37.73 m from I (2 m shorter), 1 deg to the left of a square corner. 10 s stop */
-    { 25.30f, -37.72f, 1 },     /* G: straight below H on the map, 13.86 m from it (2 m further down). 10 s stop */
+    { 25.30f, -37.72f, 0 },     /* G: straight below H on the map, 13.86 m from it (2 m further down) */
     {  0.37f, -17.57f, 0 },     /* C: straight from G, 3 m further along that line */
-    {  0.00f, -13.51f, 0 },     /* B */
+    {  0.00f, -13.51f, 1 },     /* B: 10 s stop */
     {  0.00f,   0.75f, 0 },     /* J: 14.26 m from B, on the line B -> A, 0.75 m past A. Stops here */
 };
 #define ROUTE_LEN ((int)(sizeof route / sizeof route[0]))

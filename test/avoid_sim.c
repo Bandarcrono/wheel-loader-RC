@@ -89,7 +89,7 @@ static void tick(FILE *trace)
     float ref[2] = { (v_cmd - w_drive * TRACK_WIDTH_M / 2) * k, (v_cmd + w_drive * TRACK_WIDTH_M / 2) * k };
     for (int s = 0; s < 2; s++) {
         float u;
-        if (state == IDLE || (state == AVOID && avoidance_power_off())) { u = 0; pid_reset(&pid[s]); }
+        if (state == IDLE || state == WAIT || (state == AVOID && avoidance_power_off())) { u = 0; pid_reset(&pid[s]); }
         else u = pid_step(&pid[s], ref[s] - rpm[s]);
         wheel[s] += (1.3f * u - wheel[s]) / .1f * TS;
     }

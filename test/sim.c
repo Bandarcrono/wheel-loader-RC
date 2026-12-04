@@ -35,7 +35,7 @@ static void tick(void)
     float ref[2] = { (v_cmd - w_drive * TRACK_WIDTH_M / 2) * k, (v_cmd + w_drive * TRACK_WIDTH_M / 2) * k };
     for (int s = 0; s < 2; s++) {
         float u = 0;
-        if (state == IDLE) pid_reset(&pid[s]); else u = pid_step(&pid[s], ref[s] - rpm[s]);
+        if (state == IDLE || state == WAIT) pid_reset(&pid[s]); else u = pid_step(&pid[s], ref[s] - rpm[s]);
         w[s] += (1.3f * u - w[s]) / 0.1f * TS;  /* 130 rpm at 100 %, time constant 100 ms */
     }
 }

@@ -67,8 +67,8 @@ int main(void)
 
         /* 4. wheel control */
         for (int s = LEFT; s <= RIGHT; s++) {
-            if (state == IDLE || (state == AVOID && avoidance_power_off()))
-                                   { u[s] = 0; pid_reset(&pid[s]); }   /* coast during bypass braking/hold */
+            if (state == IDLE || state == WAIT || (state == AVOID && avoidance_power_off()))
+                                   { u[s] = 0; pid_reset(&pid[s]); }   /* motors off: stopped, waiting at a waypoint, bypass braking/hold */
             else if (state == OPEN) u[s] = open_duty;
             else                    u[s] = pid_step(&pid[s], ref[s] - rpm[s]);
             motor_set(s, u[s]);
